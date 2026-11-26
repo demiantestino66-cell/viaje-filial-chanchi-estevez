@@ -1,13 +1,14 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { Oswald } from 'next/font/google';
 import Link from 'next/link';
 import { buscarSocioPorDni, type SocioPortal } from '@/lib/socios';
 import CarnetSocio from '@/components/CarnetSocio';
+import Fixture from '@/components/Fixture';
+import Racing from '@/components/Racing';
+import Beneficios from '@/components/Beneficios';
 import SocioSkeleton from '@/components/SocioSkeleton';
 
-const oswald = Oswald({ subsets: ['latin'], weight: ['400', '700'] });
 const WHATSAPP_FILIAL = '5492804588309';
 
 const AUDIOS = [
@@ -15,33 +16,6 @@ const AUDIOS = [
   '/audio/Audio1.mp3',
   '/audio/Audio2.mp3',
   '/audio/Audio3.mp3',
-];
-
-const NOTICIAS = [
-  {
-    categoria: 'Actualidad',
-    titulo: 'Noticias de Racing Club',
-    descripcion:
-      'Novedades y comunicados confirmados del club, en un espacio preparado para su actualización semanal.',
-    href: 'https://www.racingclub.com.ar/',
-    enlace: 'Ver canal oficial',
-  },
-  {
-    categoria: 'Socios',
-    titulo: 'Información para socios',
-    descripcion:
-      'Consultá la información vigente sobre servicios, beneficios y gestiones para socios.',
-    href: 'https://racingpass.racingclub.com.ar/',
-    enlace: 'Ir a Racing Pass',
-  },
-  {
-    categoria: 'Filial Trelew',
-    titulo: 'Novedades de la comunidad',
-    descripcion:
-      'Este espacio permite compartir cada semana las actividades y novedades de la filial.',
-    href: 'https://racing-filial-trelew-chanchi.vercel.app',
-    enlace: 'Web de la filial',
-  },
 ];
 
 const CANALES_OFICIALES = [
@@ -53,7 +27,7 @@ const CANALES_OFICIALES = [
   {
     titulo: 'Racing Pass',
     descripcion: 'Gestiones e información para socios.',
-    href: 'https://racingpass.racingclub.com.ar/',
+    href: 'https://pass.racingclub.com.ar/',
   },
   {
     titulo: 'Tienda oficial Locademia',
@@ -73,6 +47,7 @@ export default function HomePage() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [modalClosing, setModalClosing] = useState(false);
+  const [codigoPortal, setCodigoPortal] = useState('');
   const [dniConsulta, setDniConsulta] = useState('');
   const [socioEncontrado, setSocioEncontrado] = useState<SocioPortal | null>(null);
   const [buscandoSocio, setBuscandoSocio] = useState(false);
@@ -110,7 +85,7 @@ export default function HomePage() {
     setBuscandoSocio(true);
 
     try {
-      const resultado = await buscarSocioPorDni(dniConsulta);
+      const resultado = await buscarSocioPorDni(dniConsulta, codigoPortal);
       switch (resultado.tipo) {
         case 'encontrado':
           setSocioEncontrado(resultado.socio);
@@ -123,14 +98,9 @@ export default function HomePage() {
         case 'dni-invalido':
           setErrorSocio('Ingresá un DNI válido de 7 u 8 números.');
           break;
-        case 'padron-vacio':
-          setErrorSocio(
-            'No hay registros del padrón visibles para esta consulta. Si el DNI está correcto, contactá a la comisión.',
-          );
-          break;
         case 'sin-coincidencia':
           setErrorSocio(
-            'No encontramos un socio con ese DNI. Revisá el número o solicitá tu carnet si todavía no estás registrado.',
+            'Revisá tu DNI y el código privado que te entregó la comisión.',
           );
           break;
         case 'error':
@@ -166,10 +136,14 @@ export default function HomePage() {
 
   const cerrarModal = () => {
     setModalClosing(true);
+    setCodigoPortal('');
+    setDniConsulta('');
+    setSocioEncontrado(null);
+    setErrorSocio(null);
   };
 
   return (
-    <main className={`relative min-h-screen overflow-x-hidden bg-slate-950 text-white ${oswald.className}`}>
+    <main className={`relative min-h-screen overflow-x-hidden bg-slate-950 text-white filial-oswald`}>
       <audio
         ref={audioRef}
         src={AUDIOS[currentAudioIndex]}
@@ -243,7 +217,8 @@ export default function HomePage() {
           <div className="mx-auto flex max-w-3xl flex-col gap-2 px-4 text-center text-sm font-bold uppercase tracking-wider sm:flex-row sm:justify-center">
             {[
               ['#actualidad', 'Actualidad'],
-              ['#fixture', 'Fixture'],
+              ['#fixture', 'Posiciones'],
+              ['#beneficios', 'Beneficios'],
               ['#comunicados', 'Comunicados'],
               ['#consultas', 'Consultas'],
             ].map(([href, label]) => (
@@ -281,7 +256,7 @@ export default function HomePage() {
             setShowModal(false);
             setModalClosing(false);
             setSocioEncontrado(null);
-            setDniConsulta('');
+            setDniConsulta(''); setCodigoPortal('');
             setErrorSocio(null);
           }}
         >
@@ -310,6 +285,7 @@ export default function HomePage() {
             </h2>
             <p className="mb-5 mt-1 text-xs text-slate-300">Filial Trelew “Chanchi Estévez”</p>
 
+            <Link className="mb-4 block rounded-xl bg-sky-300 p-3 font-bold text-slate-950" href="/mi-cuenta">Ingresar o crear mi cuenta</Link>
             {!socioEncontrado ? (
               <div className="space-y-4">
                 <form
@@ -337,7 +313,10 @@ export default function HomePage() {
                       {buscandoSocio ? 'Buscando' : 'Ver'}
                     </button>
                   </div>
-                  {errorSocio && (
+                  <label className="block text-left text-sm text-sky-200">Código privado de acceso
+                  <input type="password" autoComplete="off" required value={codigoPortal} onChange={e=>setCodigoPortal(e.target.value)} placeholder="Código entregado por la comisión" className="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-base text-white"/>
+                </label>
+                {errorSocio && (
                     <p role="alert" className="rounded-xl border border-red-400/30 bg-red-500/10 p-3 text-xs text-red-200">
                       {errorSocio}
                     </p>
@@ -398,6 +377,7 @@ export default function HomePage() {
                     allowFlip={socioEncontrado.cuota_al_dia === 'si'}
                   />
                 </div>
+                <a className="block rounded-xl bg-sky-950 p-3 text-center font-bold text-sky-200" href="/beneficios">Consultar beneficios por provincia</a>
                 {socioEncontrado.cuota_al_dia !== 'si' && (
                   <p className="text-xs font-semibold text-orange-200">
                     La vista básica se mantiene; el dorso y la impresión se habilitan al regularizar la cuota.
@@ -407,7 +387,7 @@ export default function HomePage() {
                   type="button"
                   onClick={() => {
                     setSocioEncontrado(null);
-                    setDniConsulta('');
+                    setDniConsulta(''); setCodigoPortal('');
                     setErrorSocio(null);
                   }}
                   className="w-full rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 text-xs font-bold uppercase text-sky-200 transition hover:border-sky-400/40"
@@ -469,69 +449,9 @@ export default function HomePage() {
           )}
         </section>
 
-        <section id="actualidad" className="scroll-mt-24 px-4 py-16 sm:px-6">
-          <div className="mx-auto max-w-6xl">
-            <div className="mb-8 text-center">
-              <p className="text-xs font-bold uppercase tracking-[0.25em] text-sky-300">Racing Club</p>
-              <h2 className="mt-2 text-3xl font-black uppercase tracking-wide sm:text-4xl">
-                Actualidad <span className="text-sky-300">&amp; Noticias</span>
-              </h2>
-              <p className="mx-auto mt-3 max-w-2xl font-sans text-sm text-slate-300">
-                Un espacio listo para renovar semanalmente con información confirmada por los canales oficiales.
-              </p>
-            </div>
-            <div className="grid gap-4 md:grid-cols-3">
-              {NOTICIAS.map((noticia) => (
-                <article key={noticia.titulo} className={`${glassCard} flex flex-col p-6 transition hover:border-sky-300/50`}>
-                  <span className="w-fit rounded-full border border-sky-400/25 bg-sky-500/10 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-sky-200">
-                    {noticia.categoria}
-                  </span>
-                  <h3 className="mt-5 text-xl font-bold text-white">{noticia.titulo}</h3>
-                  <p className="mt-3 flex-1 font-sans text-sm leading-relaxed text-slate-300">
-                    {noticia.descripcion}
-                  </p>
-                  <a
-                    href={noticia.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-6 inline-flex items-center gap-2 text-xs font-black uppercase tracking-wider text-sky-300 transition hover:text-white"
-                  >
-                    {noticia.enlace} <span aria-hidden="true">↗</span>
-                  </a>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section id="fixture" className="scroll-mt-24 px-4 py-16 sm:px-6">
-          <div className="mx-auto max-w-5xl">
-            <div className={`${glassCard} overflow-hidden`}>
-              <div className="border-b border-sky-400/20 bg-sky-500/10 px-6 py-5 sm:px-8">
-                <p className="text-xs font-bold uppercase tracking-[0.25em] text-sky-200">Agenda académica</p>
-                <h2 className="mt-2 text-3xl font-black uppercase">Fixture y próximo partido</h2>
-              </div>
-              <div className="grid gap-8 p-6 sm:grid-cols-[1fr_auto] sm:items-center sm:p-8">
-                <div>
-                  <p className="text-sm font-bold uppercase tracking-wider text-sky-300">Próximo encuentro</p>
-                  <p className="mt-3 text-2xl font-black sm:text-3xl">Programación a confirmar</p>
-                  <p className="mt-3 max-w-xl font-sans text-sm leading-relaxed text-slate-300">
-                    La fecha, el horario y el rival se publicarán cuando Racing Club los confirme oficialmente.
-                    Consultá el fixture actualizado en los canales del club.
-                  </p>
-                </div>
-                <a
-                  href="https://www.racingclub.com.ar/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center rounded-xl border border-sky-300/40 bg-sky-500/15 px-5 py-3 text-center text-xs font-black uppercase tracking-wider text-sky-100 transition hover:bg-sky-500/25"
-                >
-                  Consultar fixture oficial ↗
-                </a>
-              </div>
-            </div>
-          </div>
-        </section>
+        <Fixture /><Racing />
+        <section className="club-panel"><p className="club-kicker">Desde Trelew al Cilindro</p><h2>Ayuda para el socio viajero</h2><details><summary>¿Dónde consulto mis cuotas?</summary><p>En Mi cuenta ves tu cuota de la filial. Para consultar tu cuenta de Racing Club de Avellaneda ingresá a <a href="https://pass.racingclub.com.ar/">RacingPass</a> con tus credenciales.</p></details><details><summary>¿Cómo confirmo entradas, sector y punto de encuentro?</summary><p>Consultá al presidente antes de reservar. La disponibilidad visitante depende del partido y del cupo confirmado.</p><a href={`https://wa.me/${WHATSAPP_FILIAL}`}>Consultar por WhatsApp</a></details><details><summary>Quiero viajar por mi cuenta</summary><p>Buscá Trelew como origen y la ciudad del partido como destino. Confirmá la sede y la fecha antes de comprar.</p><div className="club-actions"><a href="https://www.aerolineas.com.ar/">Buscar vuelos</a><a href="https://www.plataforma10.com.ar/">Buscar colectivos</a></div></details></section>
+        <Beneficios />
 
         <section id="comunicados" className="scroll-mt-24 px-4 py-16 sm:px-6">
           <div className="mx-auto max-w-6xl">

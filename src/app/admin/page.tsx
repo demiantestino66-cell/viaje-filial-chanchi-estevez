@@ -1,4 +1,7 @@
 'use client';
+import CampoLocalidad from '@/components/CampoLocalidad';
+import Presidencia from '@/components/Presidencia';
+import Beneficios from '@/components/Beneficios';
 
 import { useDeferredValue, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -47,7 +50,7 @@ export default function AdminSociosPage() {
     apellido: '',
     dni: '',
     telefono: '',
-    localidad: 'Trelew',
+    localidad: '',
     socio_racing: '',
     numero_socio_filial: '',
     cuota_al_dia: 'si',
@@ -61,10 +64,10 @@ export default function AdminSociosPage() {
   useEffect(() => {
     const checkAuthAndFetch = async () => {
       try {
-        const { data: { session }, error } = await supabase.auth.getSession();
-        if (error) throw error;
+        const { data: { user }, error } = await supabase.auth.getUser();
+        if (error && error.name !== 'AuthSessionMissingError') throw error;
 
-        if (!session) {
+        if (user?.app_metadata.filial_admin !== true) {
           router.push('/login');
           return;
         }
@@ -82,19 +85,21 @@ export default function AdminSociosPage() {
 
   async function fetchSocios() {
     try {
-      const { data, error } = await supabase
-        .from('socios')
-        .select(
-          'id,nombre,apellido,dni,telefono,localidad,socio_racing,numero_socio_filial,cuota_al_dia,fecha_deuda,fecha_inscripcion,estado,foto_url,created_at',
-        )
-        .order('created_at', { ascending: false });
-
-      if (error) {
-        setErrorMsg(error.message);
-      } else if (data) {
-        setSocios(data);
-        setErrorMsg(null);
-      }
+      const padron: SocioAdmin[] = [];
+      const lote = 250;
+      let total = 0;
+      do {
+        const { data, error, count } = await supabase.from('socios')
+          .select('id,nombre,apellido,dni,telefono,localidad,socio_racing,numero_socio_filial,cuota_al_dia,fecha_deuda,fecha_inscripcion,estado,foto_url,created_at', {count:'exact'})
+          .order('created_at', {ascending:false}).order('id')
+          .range(padron.length,padron.length+lote-1);
+        if (error) throw new Error(error.message);
+        if (!data?.length) break;
+        padron.push(...data);
+        total = count ?? padron.length;
+      } while (padron.length < total);
+      setSocios(padron);
+      setErrorMsg(null);
     } catch (error) {
       setErrorMsg(error instanceof Error ? error.message : 'No se pudo cargar el padrón de socios.');
     } finally {
@@ -160,13 +165,13 @@ export default function AdminSociosPage() {
 
       if (archivoFoto) {
         const fileExt = archivoFoto.type.split('/')[1] || 'jpg';
-        const fileName = `${nuevoSocio.dni.trim()}-${Date.now()}.${fileExt}`;
+        const fileName = `${crypto.randomUUID()}.${fileExt}`;
 
         const { error: uploadError } = await supabase.storage
           .from('fotos-socios')
           .upload(fileName, archivoFoto, {
             contentType: archivoFoto.type,
-            upsert: true,
+            upsert: false,
           });
 
         if (uploadError) throw uploadError;
@@ -203,7 +208,7 @@ export default function AdminSociosPage() {
         apellido: '',
         dni: '',
         telefono: '',
-        localidad: 'Trelew',
+        localidad: '',
         socio_racing: '',
         numero_socio_filial: '',
         cuota_al_dia: 'si',
@@ -239,7 +244,7 @@ export default function AdminSociosPage() {
 
   // Filtrar socios para la sección de WhatsApp
   const sociosParaWp = socios.filter(s => {
-    if (!s.telefono || s.telefono.trim() === '') return false;
+    if (s.estado !== 'aprobado' || !s.telefono || s.telefono.trim() === '') return false;
     if (filtroWp === 'deuda') return s.cuota_al_dia === 'no';
     return true;
   });
@@ -308,6 +313,8 @@ export default function AdminSociosPage() {
           </div>
         </header>
 
+        <Presidencia />
+        <details className="mb-6 rounded-2xl border border-sky-400/25 bg-slate-900 p-4"><summary className="cursor-pointer font-bold text-sky-200">Administrar comercios y promociones</summary><Beneficios administrar /></details>
         <section aria-label="Métricas del padrón" className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
           <article className="group relative overflow-hidden rounded-2xl border border-sky-300/15 bg-gradient-to-br from-sky-400/[0.12] to-white/[0.035] p-5 shadow-xl shadow-black/10 backdrop-blur-md transition duration-300 hover:-translate-y-0.5 hover:border-sky-300/30">
             <div className="absolute -right-7 -top-8 h-28 w-28 rounded-full bg-sky-400/10 blur-2xl transition group-hover:bg-sky-300/20" />
@@ -367,7 +374,7 @@ export default function AdminSociosPage() {
                   filtroWp === 'deuda' ? 'bg-rose-400/15 text-rose-200 shadow' : 'text-slate-400 hover:text-white'
                 }`}
               >
-                Morosos ({socios.filter(s => s.cuota_al_dia === 'no' && s.telefono).length})
+                Morosos ({socios.filter(s => s.estado === 'aprobado' && s.cuota_al_dia === 'no' && s.telefono?.trim()).length})
               </button>
               <button
                 onClick={() => setFiltroWp('todos')}
@@ -375,7 +382,7 @@ export default function AdminSociosPage() {
                   filtroWp === 'todos' ? 'bg-sky-400/15 text-sky-200 shadow' : 'text-slate-400 hover:text-white'
                 }`}
               >
-                Todos ({socios.filter(s => s.telefono && s.telefono.trim() !== '').length})
+                Todos ({socios.filter(s => s.estado === 'aprobado' && s.telefono?.trim()).length})
               </button>
             </div>
           </div>
@@ -673,19 +680,7 @@ export default function AdminSociosPage() {
                     />
                   </div>
                   <div>
-                    <label className="mb-1.5 block text-xs font-semibold text-slate-300">Localidad</label>
-                    <select
-                      value={nuevoSocio.localidad}
-                      onChange={(e) => setNuevoSocio({ ...nuevoSocio, localidad: e.target.value })}
-                      className="w-full rounded-xl border border-white/10 bg-white/5 p-3 text-sm text-white outline-none transition-all focus:border-sky-500 focus:ring-2 focus:ring-sky-500 focus:outline-none"
-                    >
-                      <option value="Trelew">Trelew</option>
-                      <option value="Rawson">Rawson</option>
-                      <option value="Gaiman">Gaiman</option>
-                      <option value="Dolavon">Dolavon</option>
-                      <option value="Puerto Madryn">Puerto Madryn</option>
-                      <option value="Otra">Otra</option>
-                    </select>
+                    <CampoLocalidad value={nuevoSocio.localidad} onChange={localidad => setNuevoSocio({ ...nuevoSocio, localidad })} />
                   </div>
                 </div>
 

@@ -5,11 +5,9 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import { buscarSocioPorDni, type SocioPortal } from '@/lib/socios';
-import { Oswald } from 'next/font/google';
 import CarnetSocio from '@/components/CarnetSocio';
 import SocioSkeleton from '@/components/SocioSkeleton';
 
-const oswald = Oswald({ subsets: ['latin'], weight: ['400', '700'] });
 const WHATSAPP_FILIAL = '5492804588309';
 
 function describirErrorAuth(error: unknown) {
@@ -36,6 +34,7 @@ export default function LoginPage() {
   const [modo, setModo] = useState<'socio' | 'admin'>('socio');
 
   // Estados para Socio (Búsqueda por DNI)
+  const [codigoPortal, setCodigoPortal] = useState('');
   const [dniConsulta, setDniConsulta] = useState('');
   const [socioEncontrado, setSocioEncontrado] = useState<SocioPortal | null>(null);
   const [buscandoSocio, setBuscandoSocio] = useState(false);
@@ -56,7 +55,7 @@ export default function LoginPage() {
     setSocioEncontrado(null);
 
     try {
-      const resultado = await buscarSocioPorDni(dniConsulta);
+      const resultado = await buscarSocioPorDni(dniConsulta, codigoPortal);
       switch (resultado.tipo) {
         case 'encontrado':
           setSocioEncontrado(resultado.socio);
@@ -69,14 +68,9 @@ export default function LoginPage() {
         case 'dni-invalido':
           setErrorSocio('Ingresá un DNI válido de 7 u 8 números.');
           break;
-        case 'padron-vacio':
-          setErrorSocio(
-            'No hay registros del padrón visibles para esta consulta. Si el DNI está correcto, contactá a la comisión.',
-          );
-          break;
         case 'sin-coincidencia':
           setErrorSocio(
-            'No encontramos un socio con ese DNI. Revisá el número o solicitá tu carnet si todavía no estás registrado.',
+            'Revisá tu DNI y el código privado que te entregó la comisión.',
           );
           break;
         case 'error':
@@ -123,6 +117,11 @@ export default function LoginPage() {
         return;
       }
 
+      if (data.user?.app_metadata.filial_admin !== true) {
+        await supabase.auth.signOut();
+        setErrorAdmin('Tu cuenta no tiene acceso a la comisión de la filial.');
+        return;
+      }
       console.info('[Supabase Auth] inicio de sesión exitoso');
       router.refresh();
       router.push('/admin');
@@ -135,7 +134,7 @@ export default function LoginPage() {
   };
 
   return (
-    <main className={`min-h-screen bg-slate-950 text-white flex flex-col items-center justify-center p-4 ${oswald.className}`}>
+    <main className={`min-h-screen bg-slate-950 text-white flex flex-col items-center justify-center p-4 filial-oswald`}>
       
       {/* Contenedor Principal */}
       <div className="max-w-md w-full bg-slate-900 border border-sky-500/40 rounded-2xl p-6 md:p-8 shadow-[0_0_40px_rgba(56,189,248,0.2)] font-sans">
@@ -145,7 +144,7 @@ export default function LoginPage() {
           <div className="w-16 h-16 bg-sky-500/10 border border-sky-500/30 rounded-full flex items-center justify-center mx-auto mb-3">
             <img src="/logos/Logo2.png" alt="Filial Trelew" className="w-10 h-10 object-contain" />
           </div>
-          <h1 className={`text-2xl font-bold uppercase text-sky-400 tracking-wider ${oswald.className}`}>
+          <h1 className={`text-2xl font-bold uppercase text-sky-400 tracking-wider filial-oswald`}>
             Portal Filial Trelew
           </h1>
           <p className="text-slate-400 text-xs mt-1">
@@ -176,6 +175,7 @@ export default function LoginPage() {
         {/* MODO SOCIO: Buscar carnet por DNI */}
         {modo === 'socio' && (
           <div>
+            <a className="block mb-4 text-center text-sky-300 underline" href="/mi-cuenta">Ingresar o crear mi cuenta de socio</a>
             {!socioEncontrado ? (
               <form onSubmit={handleBuscarSocio} className="space-y-4">
                 <div>
@@ -192,6 +192,9 @@ export default function LoginPage() {
                   />
                 </div>
 
+                <label className="block text-left text-sm text-sky-200">Código privado de acceso
+                  <input type="password" autoComplete="off" required value={codigoPortal} onChange={e=>setCodigoPortal(e.target.value)} placeholder="Código entregado por la comisión" className="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-base text-white"/>
+                </label>
                 {errorSocio && (
                   <div className="bg-red-500/10 border border-red-500/40 text-red-400 text-xs p-3 rounded-lg text-center">
                     {errorSocio}
@@ -249,20 +252,10 @@ export default function LoginPage() {
                     allowFlip={socioEncontrado.cuota_al_dia === 'si'}
                   />
                 </div>
-
-                {socioEncontrado.cuota_al_dia === 'si' && (
-                  <div className="space-y-1 rounded-xl border border-sky-500/30 bg-sky-950/40 p-4 text-left">
-                    <h3 className="flex items-center gap-1.5 text-xs font-bold uppercase text-sky-400">
-                      🎁 Beneficios para Socios
-                    </h3>
-                    <p className="text-[11px] leading-relaxed text-slate-300">
-                      Próximamente habilitaremos descuentos, sorteos y beneficios exclusivos presentando este carnet para socios con cuota al día de la Filial Trelew.
-                    </p>
-                  </div>
-                )}
+                <a className="block rounded-xl bg-sky-950 p-3 text-center font-bold text-sky-200" href="/beneficios">Consultar beneficios por provincia</a>
 
                 <button
-                  onClick={() => setSocioEncontrado(null)}
+                  onClick={() => { setSocioEncontrado(null); setDniConsulta(''); setCodigoPortal(''); }}
                   className="text-xs text-slate-400 hover:text-sky-300 underline cursor-pointer pt-2"
                 >
                   ← Consultar otro DNI

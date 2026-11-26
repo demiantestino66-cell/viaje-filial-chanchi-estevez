@@ -7,6 +7,8 @@ import Link from 'next/link';
 
 type SocioDetalle = {
   id: string;
+  codigo_portal: string;
+  codigo_carnet: string;
   nombre?: string | null;
   apellido?: string | null;
   dni?: string | null;
@@ -47,10 +49,12 @@ export default function DetalleSocioAdmin({ params }: { params: Promise<{ id: st
 
   useEffect(() => {
     const fetchSocio = async () => {
+      const {data: {user}} = await supabase.auth.getUser();
+      if (user?.app_metadata.filial_admin !== true) { window.location.replace('/login'); return; }
       const { data, error } = await supabase
         .from('socios')
         .select(
-          'id,nombre,apellido,dni,telefono,localidad,socio_racing,numero_socio_filial,estado,cuota_al_dia,fecha_inscripcion,fecha_deuda,foto_url',
+          'id,codigo_portal,codigo_carnet,nombre,apellido,dni,telefono,localidad,socio_racing,numero_socio_filial,estado,cuota_al_dia,fecha_inscripcion,fecha_deuda,foto_url',
         )
         .eq('id', id)
         .single();
@@ -59,7 +63,7 @@ export default function DetalleSocioAdmin({ params }: { params: Promise<{ id: st
         setMensaje({ tipo: 'error', texto: `Error al cargar el socio: ${error.message}` });
       } else if (data) {
         setSocio(data);
-        setCuotaAnterior(data.cuota_al_dia || 'si');
+        setCuotaAnterior(data.cuota_al_dia === 'si' ? 'si' : 'no');
         setFormData({
           nombre: data.nombre || '',
           apellido: data.apellido || '',
@@ -69,7 +73,7 @@ export default function DetalleSocioAdmin({ params }: { params: Promise<{ id: st
           socio_racing: data.socio_racing || '',
           numero_socio_filial: data.numero_socio_filial || '',
           estado: data.estado || 'pendiente',
-          cuota_al_dia: data.cuota_al_dia || 'si',
+          cuota_al_dia: data.cuota_al_dia === 'si' ? 'si' : 'no',
           fecha_inscripcion: data.fecha_inscripcion ? data.fecha_inscripcion.split('T')[0] : '',
           fecha_deuda: data.fecha_deuda ? data.fecha_deuda.split('T')[0] : '',
         });
@@ -115,7 +119,7 @@ export default function DetalleSocioAdmin({ params }: { params: Promise<{ id: st
     const { error } = await supabase
       .from('socios')
       .update(datosParaEnviar)
-      .eq('id', id);
+      .eq('id', id).select('id').single();
 
     if (error) {
       setMensaje({ tipo: 'error', texto: `Error al guardar: ${error.message}` });
@@ -410,7 +414,9 @@ export default function DetalleSocioAdmin({ params }: { params: Promise<{ id: st
               </h2>
             </div>
 
+            <details className="my-4 w-full rounded-lg bg-slate-950 p-3 text-sm"><summary>Código privado para entregar al titular</summary><p className="mt-2 break-all select-all font-mono">{socio.codigo_portal}</p><p>Entregalo en privado después de verificar su identidad.</p></details>
             <CarnetSocio
+              allowPrint={socio.estado === 'aprobado' && socio.cuota_al_dia === 'si'}
               socio={{
                 nombre: formData.nombre,
                 apellido: formData.apellido,
@@ -418,6 +424,7 @@ export default function DetalleSocioAdmin({ params }: { params: Promise<{ id: st
                 socio_racing: formData.socio_racing,
                 numero_socio_filial: formData.numero_socio_filial,
                 foto_url: socio.foto_url,
+                codigo_carnet: socio.codigo_carnet,
               }}
             />
         

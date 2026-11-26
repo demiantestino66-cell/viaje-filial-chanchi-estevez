@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
+import CodigoCarnet from './CodigoCarnet';
 import type { SocioPortal } from '@/lib/socios';
 
 type CarnetSocioProps = {
@@ -87,6 +88,11 @@ export default function CarnetSocio({
     </>
   );
 
+  const sello = datosSocio.codigo_carnet && <div className="sello-carnet">
+    <CodigoCarnet codigo={datosSocio.codigo_carnet}/>
+    <span>{datosSocio.codigo_carnet}</span>
+  </div>;
+
   return (
     <div className="my-2 flex select-none flex-col items-center gap-3 font-sans">
       <div className="card-perspective">
@@ -112,11 +118,13 @@ export default function CarnetSocio({
             transformStyle: 'preserve-3d',
           }}
         >
+          {mostrarDorso && sello}
           {!mostrarDorso && <div className="carnet-fields">{datosFrontales}</div>}
           <div aria-hidden="true" className="carnet-glare pointer-events-none absolute inset-0 z-20" />
         </div>
       </div>
 
+      {datosSocio.codigo_carnet && <div className="w-full max-w-xs rounded-2xl border border-sky-400/30 bg-slate-950 p-3 text-center text-sm text-sky-100"><div className="mx-auto mb-2 w-fit"><CodigoCarnet codigo={datosSocio.codigo_carnet}/></div><p>Código para el comercio</p><strong className="select-all font-mono tracking-widest">{datosSocio.codigo_carnet}</strong><a className="block p-2 underline" href={'/validar#'+datosSocio.codigo_carnet}>Consultar vigencia en la filial</a></div>}
       {allowFlip && (
         <p className="rounded-full border border-sky-500/30 bg-sky-950/60 px-3 py-1 text-xs font-bold tracking-wider text-sky-300">
           🔄 Hacé clic en la tarjeta para ver el dorso
@@ -143,7 +151,7 @@ export default function CarnetSocio({
         <div
           className="print-carnet-card"
           style={{ backgroundImage: "url('/carnet/carnetdorso.png')" }}
-        />
+        >{sello}</div>
       </div>
     </div>
   );

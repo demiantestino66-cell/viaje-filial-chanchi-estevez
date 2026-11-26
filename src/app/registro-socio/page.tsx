@@ -1,10 +1,22 @@
 'use client';
+import CampoLocalidad from '@/components/CampoLocalidad';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { supabase } from '@/lib/supabase';
 import { useRouter } from 'next/navigation';
 
 export default function RegistroSocioPage() {
   const router = useRouter();
+  const [sesionLista, setSesionLista] = useState(false);
+  useEffect(() => {
+    let activo=true;
+    void supabase.auth.getSession().then(({data})=>{
+      if(!activo)return;
+      if(data.session)setSesionLista(true);
+      else router.replace('/mi-cuenta?alta=1');
+    });
+    return ()=>{activo=false;};
+  },[router]);
   const [loading, setLoading] = useState(false);
   const [previewFoto, setPreviewFoto] = useState<string | null>(null);
   const [archivoFoto, setArchivoFoto] = useState<File | null>(null);
@@ -14,13 +26,17 @@ export default function RegistroSocioPage() {
     apellido: '',
     dni: '',
     telefono: '',
-    localidad: 'Trelew',
+    localidad: '',
     socioRacing: '',
   });
 
   const handleFotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
       const file = e.target.files[0];
+      if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 3 * 1024 * 1024) {
+        alert('Elegí una foto JPG, PNG o WebP de hasta 3 MB.'); e.target.value=''; return;
+      }
+      if (previewFoto) URL.revokeObjectURL(previewFoto);
       setArchivoFoto(file);
       setPreviewFoto(URL.createObjectURL(file));
     }
@@ -50,9 +66,11 @@ export default function RegistroSocioPage() {
       const fotoBase64 = await convertBase64(archivoFoto);
 
       // Enviamos la petición a nuestra API interna de Next.js
+      const {data:{session}} = await supabase.auth.getSession();
+      if (!session) throw new Error("Tu sesión venció. Volvé a ingresar para registrar tu ficha.");
       const response = await fetch('/api/registro', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...(session ? {Authorization: 'Bearer '+session.access_token} : {}) },
         body: JSON.stringify({
           ...formData,
           fotoBase64,
@@ -67,14 +85,16 @@ export default function RegistroSocioPage() {
       }
 
       alert('¡Solicitud registrada con éxito!');
-      router.push('/');
-    } catch (err: any) {
+      router.push(session ? '/mi-cuenta' : '/');
+    } catch (err: unknown) {
       console.error('Error al registrar:', err);
-      alert(`Error al registrar: ${err.message || 'Intente nuevamente'}`);
+      alert(`Error al registrar: ${err instanceof Error ? err.message : 'Intente nuevamente'}`);
     } finally {
       setLoading(false);
     }
   };
+
+  if (!sesionLista) return <main className="club-screen"><p>Verificando tu cuenta…</p></main>;
 
   return (
     <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#050b16] p-4 font-sans text-white sm:p-6">
@@ -127,7 +147,7 @@ export default function RegistroSocioPage() {
               <span className="rounded-xl border border-sky-300/20 bg-sky-300/10 px-4 py-2 text-[10px] font-bold uppercase tracking-wider text-sky-200 transition-all duration-300 group-hover:bg-sky-300/20">
                 {previewFoto ? 'Cambiar foto' : 'Seleccionar'}
               </span>
-              <input type="file" accept="image/*" onChange={handleFotoChange} className="sr-only" required />
+              <input type="file" accept="image/jpeg,image/png,image/webp" onChange={handleFotoChange} className="sr-only" required />
             </label>
           </div>
 
@@ -172,18 +192,7 @@ export default function RegistroSocioPage() {
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-slate-300">Localidad</label>
-            <select
-              className="w-full rounded-xl border border-white/10 bg-white/5 p-3 text-sm text-white outline-none transition-all focus:border-sky-500 focus:ring-2 focus:ring-sky-500 focus:outline-none"
-              onChange={(e) => setFormData({ ...formData, localidad: e.target.value })}
-            >
-              <option value="Trelew">Trelew</option>
-              <option value="Rawson">Rawson</option>
-              <option value="Gaiman">Gaiman</option>
-              <option value="Dolavon">Dolavon</option>
-              <option value="Puerto Madryn">Puerto Madryn</option>
-              <option value="Otra">Otra</option>
-            </select>
+            <CampoLocalidad value={formData.localidad} onChange={localidad => setFormData({ ...formData, localidad })} />
           </div>
           <div>
             <label className="mb-1.5 block text-xs font-semibold text-slate-300">N° Socio Racing</label>

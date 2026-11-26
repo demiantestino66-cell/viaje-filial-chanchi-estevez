@@ -19,7 +19,7 @@ export async function POST(request: Request) {
       typeof apellido !== 'string' ||
       !apellido.trim() ||
       typeof dni !== 'string' ||
-      !dni.trim() ||
+      !/^\d{7,8}$/.test(dni.replace(/[.\s]/g,'')) ||
       typeof telefono !== 'string' ||
       !telefono.trim() ||
       typeof localidad !== 'string' ||
@@ -45,6 +45,7 @@ export async function POST(request: Request) {
 
     const supabaseServer = createClient(supabaseUrl, supabaseAnonKey, {
       auth: { persistSession: false },
+      global: { headers: request.headers.has('authorization') ? { Authorization: request.headers.get('authorization')! } : {} },
     });
 
     let fotoUrl = '/logos/Logo1.png';
@@ -57,18 +58,18 @@ export async function POST(request: Request) {
 
       const contentType = base64Parts[1];
       const fileBuffer = Buffer.from(base64Parts[2], 'base64');
-      if (fileBuffer.length === 0 || fileBuffer.length > 5 * 1024 * 1024) {
-        return NextResponse.json({ success: false, error: 'La foto debe pesar menos de 5 MB.' }, { status: 400 });
+      if (fileBuffer.length === 0 || fileBuffer.length > 3 * 1024 * 1024) {
+        return NextResponse.json({ success: false, error: 'La foto debe pesar hasta 3 MB.' }, { status: 400 });
       }
 
       const fileExt = contentType === 'image/jpeg' ? 'jpg' : contentType.split('/')[1];
-      const fileName = `${dni.replace(/\D/g, '')}-${Date.now()}.${fileExt}`;
+      const fileName = `${crypto.randomUUID()}.${fileExt}`;
       const { error: uploadError } = await supabaseServer.storage
         .from('fotos-socios')
         .upload(fileName, fileBuffer, {
           contentType,
           cacheControl: '3600',
-          upsert: true,
+          upsert: false,
         });
 
       if (uploadError) {
@@ -85,22 +86,10 @@ export async function POST(request: Request) {
       fotoUrl = publicUrlData.publicUrl;
     }
 
-    const { data, error: dbError } = await supabaseServer
-      .from('socios')
-      .insert([
-        {
-          nombre: nombre.trim(),
-          apellido: apellido.trim(),
-          dni: dni.trim(),
-          telefono: telefono.trim(),
-          localidad,
-          socio_racing: socioRacing?.trim() || 'No es socio',
-          foto_url: fotoUrl,
-          estado: 'pendiente',
-        },
-      ])
-      .select();
-
+    const { error: dbError } = await supabaseServer.rpc(request.headers.has('authorization') ? 'solicitud_con_cuenta' : 'solicitar_carnet', {
+      p_nombre: nombre, p_apellido: apellido, p_dni: dni.replace(/[^0-9]/g,''),
+      p_telefono: telefono, p_localidad: localidad, p_racing: socioRacing?.trim() || 'No es socio', p_foto: fotoUrl
+    });
     if (dbError) {
       console.error('Error DB Supabase:', dbError);
       return NextResponse.json(
@@ -109,7 +98,7 @@ export async function POST(request: Request) {
       );
     }
 
-    return NextResponse.json({ success: true, data });
+    return NextResponse.json({ success: true });
   } catch (error: unknown) {
     console.error('Error al registrar socio:', error);
     return NextResponse.json(

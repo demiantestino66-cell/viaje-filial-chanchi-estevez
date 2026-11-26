@@ -1,0 +1,39 @@
+@font-face { font-family:Oswald; src:url('/fuentes/Oswald.woff2') format('woff2'); font-weight:200 700; font-display:swap; }
+@font-face { font-family:Inter; src:url('/fuentes/Inter.woff2') format('woff2'); font-weight:100 900; font-display:swap; }
+.filial-oswald { font-family:Oswald,system-ui,sans-serif; }
+.filial-inter { font-family:Inter,system-ui,sans-serif; }
+.club-screen { min-height:100dvh; background:#061323; color:#eff7ff; padding:clamp(16px,4vw,48px); }
+.club-panel { margin:clamp(20px,4vw,50px) auto; width:min(96%,68rem); scroll-margin-top:6rem; padding:clamp(18px,4vw,42px); border:1px solid #284a60; border-radius:24px; background:linear-gradient(135deg,#10293e,#0b192b 70%); color:#eaf6ff; font-family:system-ui,sans-serif; }
+.club-panel h1,.club-panel h2 {font-size:clamp(1.6rem,4vw,2.6rem);font-weight:800;line-height:1.15;margin:.4rem 0 1rem;}
+.club-panel h3 {font-size:1.22rem;font-weight:750;margin:.3rem 0;}
+.club-panel p {margin:.65rem 0;color:#c2d6e4;}
+.club-panel .club-kicker,.club-panel small {color:#86d4f7;font-weight:700;}
+.club-kicker {text-transform:uppercase;letter-spacing:.12em;font-size:.75rem;}
+.club-panel a,.club-panel button {display:inline-flex;align-items:center;min-height:44px;color:#98deff;text-decoration:underline;text-underline-offset:4px;font-weight:650;}
+.club-panel button {cursor:pointer;}
+.club-form,.club-grid {display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));margin:20px 0;}
+.club-form label {display:grid;gap:6px;}
+.club-panel input,.club-panel select {border:1px solid #507087;border-radius:9px;padding:10px;background:#071929;color:white;font-size:16px;min-width:0;max-width:100%;}
+.club-form button,.club-actions button {align-self:end;justify-content:center;border-radius:9px;background:#9bddfc;color:#092033;padding:8px 16px;text-decoration:none;}
+.club-panel button:disabled {opacity:.5;}
+.club-actions {display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin:16px 0;}
+.club-grid article {border:1px solid #365368;border-radius:15px;padding:18px;background:#101e30;overflow-wrap:anywhere;}
+.club-table {overflow-x:auto;margin:16px 0;border:1px solid #38516a;border-radius:12px;}
+.club-table table {border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;}
+.club-table caption {text-align:left;padding:12px;font-weight:700;}
+.club-table th,.club-table td {padding:9px;text-align:center;border-top:1px solid #2d4357;white-space:nowrap;}
+.club-table td:nth-child(2) {text-align:left;}
+.club-table .racing-row {background:#174560;color:white;font-weight:800;}
+.club-panel .club-ok,.club-panel .club-warn {padding:14px;border-radius:12px;font-weight:750;background:#124b39;color:#d0fae1;}
+.club-panel .club-warn {background:#513418;color:#ffdfab;}
+@media(prefers-reduced-motion:reduce){.carnet-card,.portal-dialog-enter,.portal-dialog-exit{animation:none!important;transition:none!important;}}
+
+
+@media print { body.printing-carnet .print-carnet-root { flex-direction: column; } }
+
+@media print { body.printing-carnet .print-carnet-card { flex:0 0 54mm; } }
+
+.sello-carnet { position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:27%;padding:2px;background:white;color:#0a2238;text-align:center;border-radius:3px; }
+.sello-carnet svg {width:100%;height:auto;}
+.sello-carnet span {display:block;font:600 clamp(6px,1.5vw,8px) monospace;letter-spacing:0;}
+@media print { .sello-carnet span {font-size:1.7mm;} }
