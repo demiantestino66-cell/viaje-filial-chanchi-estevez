@@ -1,11 +1,12 @@
 import { createClient } from '@supabase/supabase-js';
+import { esComision } from '@/lib/comision.mjs';
 
 export async function POST(request:Request){
   const authorization=request.headers.get('authorization');
   if(!authorization?.startsWith('Bearer '))return Response.json({error:'Ingresá como comisión.'},{status:401});
   const db=createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!,process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,{global:{headers:{Authorization:authorization}},auth:{persistSession:false}});
   const {data}=await db.auth.getUser(authorization.slice(7));
-  if(data.user?.app_metadata.filial_admin!==true)return Response.json({error:'Se requiere permiso de comisión.'},{status:403});
+  if(!esComision(data.user))return Response.json({error:'Se requiere permiso de comisión.'},{status:403});
   const remitente=process.env.FILIAL_EMAIL_FROM, clave=process.env.RESEND_API_KEY;
   if(!remitente||!clave)return Response.json({error:'Falta configurar el remitente verificado y la clave del servicio de correo.'},{status:503});
   const body=await request.json().catch(()=>null);

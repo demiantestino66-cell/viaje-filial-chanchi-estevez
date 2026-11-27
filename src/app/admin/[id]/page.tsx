@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, use } from 'react';
+import { esComision } from '@/lib/comision.mjs';
 import { supabase } from '@/lib/supabase';
 import CarnetSocio from '@/components/CarnetSocio';
 import Link from 'next/link';
@@ -50,7 +51,7 @@ export default function DetalleSocioAdmin({ params }: { params: Promise<{ id: st
   useEffect(() => {
     const fetchSocio = async () => {
       const {data: {user}} = await supabase.auth.getUser();
-      if (user?.app_metadata.filial_admin !== true) { window.location.replace('/login'); return; }
+      if (!esComision(user)) { window.location.replace('/login'); return; }
       const { data, error } = await supabase
         .from('socios')
         .select(

@@ -1,0 +1,231 @@
+.deportes {
+  --azul-racing: #112a45;
+  --celeste-racing: #87d5f7;
+  --texto: #112b43;
+  --texto-suave: #405a72;
+  --borde: #cde0ef;
+  display: grid;
+  gap: clamp(18px, 3vw, 30px);
+  width: min(96%, 68rem);
+  margin: clamp(20px, 4vw, 50px) auto;
+  font-family: Inter, system-ui, sans-serif;
+}
+
+.panel {
+  min-width: 0;
+  padding: clamp(16px, 3.5vw, 34px);
+  scroll-margin-top: 6rem;
+  color: var(--texto);
+  background: #f5faff;
+  border: 1px solid var(--borde);
+  border-radius: 24px;
+  box-shadow: 0 14px 32px #07152324;
+}
+
+.panel h2 {
+  margin: 0 0 1rem;
+  font: 650 clamp(1.65rem, 3.7vw, 2.45rem)/1.1 Oswald, system-ui, sans-serif;
+}
+
+.destacado {
+  color: #fff;
+  background: radial-gradient(ellipse at 95% 15%, #275575 0%, transparent 58%), var(--azul-racing);
+  border-color: #5698bf;
+  border-top: 4px solid var(--celeste-racing);
+}
+
+.cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .5rem 1.25rem;
+  margin-bottom: 1.15rem;
+}
+
+.cabecera h2 { margin: .25rem 0 0; }
+.temporada { color: #a5def7; font-size: .74rem; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; }
+.cabecera a { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; font-size: .88rem; font-weight: 700; color: #b2e8ff; }
+.cabecera a:hover { text-decoration: underline; }
+
+.tarjetaPartido,
+.pretemporada {
+  background: #102943;
+  border: 1px solid #5181a2;
+  border-radius: 16px;
+  padding: clamp(14px, 3vw, 26px);
+}
+
+.competencia { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; }
+.competencia p { font-weight: 750; overflow-wrap: anywhere; }
+.competencia p span { color: #c1ddf0; font-size: .88em; font-weight: 500; }
+.pretemporada h3 { font: 580 1.45rem/1.2 Oswald, system-ui, sans-serif; }
+.pretemporada p { margin-top: .4rem; color: #c1ddf0; }
+
+.cruce {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: clamp(.4rem, 1.8vw, 1rem);
+  text-align: center;
+}
+
+.tarjetaPartido .cruce { max-width: 38rem; margin: clamp(18px, 4vw, 36px) auto clamp(12px, 2.5vw, 24px); }
+.equipoPartido { display: flex; align-items: center; justify-content: center; gap: .55rem; min-width: 0; font-weight: 725; overflow-wrap: anywhere; }
+.tarjetaPartido .equipoPartido { flex-direction: column; align-self: start; font: 580 clamp(1rem, 3vw, 1.5rem)/1.2 Oswald, system-ui, sans-serif; }
+
+.escudo {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: var(--tamano);
+  height: var(--tamano);
+}
+
+.grande { --tamano: clamp(54px, 12vw, 106px); }
+.mediano { --tamano: 32px; }
+.chico { --tamano: 25px; }
+.escudo img { width: 100%; height: 100%; object-fit: contain; }
+.sigla {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  color: #134263;
+  background: #e1f3ff;
+  border: 1px solid #b0d8ed;
+  border-radius: 22% 22% 35% 35%;
+  font: 700 .59rem/1 Inter, system-ui, sans-serif;
+}
+.grande .sigla { font-size: clamp(.85rem, 3vw, 1.3rem); }
+
+.marcador,
+.versus {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .25em;
+  align-self: center;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.marcador {
+  padding: .32rem .55rem;
+  border-radius: 8px;
+  background: #e4f3ff;
+  color: #123a59;
+  font: 670 clamp(1.05rem, 2.5vw, 1.55rem)/1 Oswald, system-ui, sans-serif;
+}
+.versus { color: var(--texto-suave); font-size: .8rem; font-weight: 800; text-transform: uppercase; }
+.tarjetaPartido .marcador { padding: .42rem .6rem; font-size: clamp(1.55rem, 5vw, 2.6rem); }
+.tarjetaPartido .versus { color: #a9d9ef; font: 600 clamp(1rem, 3vw, 1.35rem)/1 Oswald, system-ui, sans-serif; }
+
+.fechaPrincipal {
+  display: block;
+  margin-bottom: .85rem;
+  text-align: center;
+  font-size: clamp(.92rem, 2.6vw, 1.15rem);
+  font-weight: 720;
+}
+.fechaPrincipal::first-letter { text-transform: uppercase; }
+.fechaPrincipal small { display: block; margin-top: .2rem; color: #b1d5ed; font-size: .72rem; font-weight: 550; }
+
+.detalles { display: grid; gap: .35rem; margin: 0; color: var(--texto-suave); font-size: .8rem; overflow-wrap: anywhere; }
+.detalles div { display: flex; flex-wrap: wrap; gap: .08rem .35rem; }
+.detalles dt { font-weight: 725; }
+.tarjetaPartido .detalles { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem 1rem; color: #d7ebf8; }
+.notaFilial {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: .3rem .7rem;
+  width: fit-content;
+  margin: 1rem auto 0;
+  padding: .5rem .8rem;
+  background: #c7ecfe;
+  color: #103955;
+  border-radius: 8px;
+  font-size: .88rem;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.estado { width: fit-content; padding: .19rem .44rem; border-radius: 6px; color: #184365; background: #e1effa; font-size: .68rem; font-weight: 760; line-height: 1.3; }
+.programado { background: #dcefff; }
+.en_vivo { background: #bfefdb; color: #09462e; }
+.finalizado { background: #e7eef4; color: #34495e; }
+.postergado { background: #ffedc5; color: #684708; }
+
+.selector { display: inline-grid; gap: .3rem; width: min(100%, 22rem); margin: 0 .8rem .8rem 0; font-size: .8rem; font-weight: 720; }
+.selector select { width: 100%; min-height: 44px; padding: .55rem .7rem; border: 1px solid #9ebacf; border-radius: 9px; color: var(--texto); background: white; font-size: 1rem; font-weight: 560; }
+
+.filtros,
+.paginacion { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem; }
+.filtros { margin-bottom: .9rem; }
+.filtros button,
+.paginacion button,
+.error button {
+  min-height: 44px;
+  padding: .4rem .75rem;
+  border: 1px solid #adc6da;
+  border-radius: 8px;
+  background: white;
+  color: #173d5e;
+  font-size: .82rem;
+  font-weight: 720;
+  cursor: pointer;
+}
+.filtros button:hover,
+.paginacion button:hover:not(:disabled),
+.error button:hover { background: #e8f5ff; }
+.filtros button[aria-pressed='true'] { background: #143d5f; color: #fff; border-color: #143d5f; }
+.paginacion { justify-content: flex-end; margin-top: 1rem; font-size: .8rem; color: var(--texto-suave); }
+.paginacion button:disabled { opacity: .6; cursor: default; }
+
+.listaPartidos { margin: 0; padding: 0; list-style: none; }
+.filaPartido {
+  display: grid;
+  grid-template-columns: minmax(116px, .78fr) minmax(0, 2.4fr) minmax(112px, .94fr);
+  align-items: center;
+  gap: .85rem 1rem;
+  padding: .75rem clamp(.6rem, 2vw, 1.15rem);
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+  background: white;
+}
+.filaPartido + .filaPartido { margin-top: .45rem; }
+.filaPartido .equipoPartido { font-size: .86rem; }
+.datosFecha { display: grid; gap: .23rem; color: var(--texto-suave); font-size: .77rem; overflow-wrap: anywhere; }
+.datosFecha strong { color: var(--texto); }
+
+.tablaContenedor { max-width: 100%; margin-top: .1rem; overflow-x: auto; border: 1px solid var(--borde); border-radius: 12px; background: white; }
+.tablaContenedor table { width: 100%; border-collapse: collapse; font-size: .85rem; font-variant-numeric: tabular-nums; }
+.tablaContenedor th,
+.tablaContenedor td { padding: .62rem .58rem; text-align: center; white-space: nowrap; }
+.tablaContenedor thead { background: #e8f2fc; color: #173d5e; }
+.tablaContenedor tbody tr + tr { border-top: 1px solid #dceaf4; }
+.tablaContenedor tbody th { font-weight: 600; }
+.tablaContenedor thead th:nth-child(2),
+.tablaContenedor tbody th { text-align: left; }
+.equipoTabla { display: inline-flex; align-items: center; gap: .5rem; }
+.tablaContenedor .filaRacing { background: #d4efff; color: #103853; font-weight: 740; }
+.tablaContenedor .filaRacing th { font-weight: 800; }
+.filaRacing td:first-child { box-shadow: inset 4px 0 #4a9fc9; }
+
+.mensaje { padding: .85rem 0; color: var(--texto-suave); }
+.error { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem .8rem; padding: .6rem .75rem; margin-bottom: .7rem; border-radius: 9px; background: #ffefcf; color: #5c3b15; font-size: .85rem; }
+.destacado .mensaje { color: #cfe6f5; }
+.panel :is(button, a, select, [tabindex]):focus-visible { outline: 2px solid #1473ab; outline-offset: 3px; }
+.destacado :is(button, a):focus-visible { outline-color: #b2e8ff; }
+
+@media (max-width: 720px) {
+  .filaPartido { grid-template-columns: minmax(0, 1fr); gap: .7rem; }
+  .datosFecha { display: flex; align-items: center; flex-wrap: wrap; gap: .3rem .55rem; }
+  .datosFecha .estado { margin-left: auto; }
+  .filaPartido .equipoPartido { flex-direction: column; align-self: start; gap: .25rem; }
+  .filaPartido .detalles { display: flex; flex-wrap: wrap; gap: .2rem .75rem; }
+  .panel { border-radius: 18px; }
+  .selector { margin-right: 0; }
+  .tablaContenedor th,
+  .tablaContenedor td { padding: .62rem .48rem; }
+}

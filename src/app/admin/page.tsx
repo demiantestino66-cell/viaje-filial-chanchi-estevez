@@ -5,6 +5,7 @@ import Beneficios from '@/components/Beneficios';
 
 import { useDeferredValue, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { esComision } from '@/lib/comision.mjs';
 import { supabase } from '@/lib/supabase';
 import Link from 'next/link';
 
@@ -67,7 +68,7 @@ export default function AdminSociosPage() {
         const { data: { user }, error } = await supabase.auth.getUser();
         if (error && error.name !== 'AuthSessionMissingError') throw error;
 
-        if (user?.app_metadata.filial_admin !== true) {
+        if (!esComision(user)) {
           router.push('/login');
           return;
         }
@@ -313,6 +314,11 @@ export default function AdminSociosPage() {
           </div>
         </header>
 
+        <div className="mb-6 rounded-2xl border border-sky-400/25 bg-slate-900 p-4">
+          <Link href="/admin/fixture" className="inline-flex min-h-11 items-center font-bold text-sky-200 underline underline-offset-4">
+            Administrar fixture 2027 ↗
+          </Link>
+        </div>
         <Presidencia />
         <details className="mb-6 rounded-2xl border border-sky-400/25 bg-slate-900 p-4"><summary className="cursor-pointer font-bold text-sky-200">Administrar comercios y promociones</summary><Beneficios administrar /></details>
         <section aria-label="Métricas del padrón" className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-3">

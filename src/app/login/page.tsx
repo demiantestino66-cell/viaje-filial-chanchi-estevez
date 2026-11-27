@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { esComision } from '@/lib/comision.mjs';
 import { supabase } from '@/lib/supabase';
 import { buscarSocioPorDni, type SocioPortal } from '@/lib/socios';
 import CarnetSocio from '@/components/CarnetSocio';
@@ -117,14 +118,15 @@ export default function LoginPage() {
         return;
       }
 
-      if (data.user?.app_metadata.filial_admin !== true) {
+      if (!esComision(data.user)) {
         await supabase.auth.signOut();
         setErrorAdmin('Tu cuenta no tiene acceso a la comisión de la filial.');
         return;
       }
       console.info('[Supabase Auth] inicio de sesión exitoso');
       router.refresh();
-      router.push('/admin');
+      const destino = new URLSearchParams(window.location.search).get('destino');
+      router.push(destino === 'fixture' ? '/admin/fixture' : '/admin');
     } catch (error) {
       console.error('[Supabase Auth] error inesperado al iniciar sesión', describirErrorAuth(error));
       setErrorAdmin('No se pudo conectar con el servicio de autenticación. Intentá nuevamente.');
@@ -277,7 +279,7 @@ export default function LoginPage() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@filialtrelew.com"
+                autoComplete="username"
                 className="w-full bg-slate-950 border border-slate-700 rounded-lg p-3 text-sm text-white focus:outline-none focus:border-sky-500 transition-colors"
               />
             </div>
