@@ -9,9 +9,11 @@ export default function Racing({ id = 'actualidad' }: { id?: string }) {
   useEffect(()=>{
     const controller = new AbortController();
     let pendiente = false;
+    let consultado = 0;
     async function cargar() {
-      if(document.hidden || pendiente) return;
+      if(document.hidden || pendiente || Date.now() - consultado < 900_000) return;
       pendiente = true;
+      consultado = Date.now();
       try {
         const res = await fetch('/api/racing',{signal:controller.signal});
         if (!res.ok) throw Error();
@@ -21,12 +23,14 @@ export default function Racing({ id = 'actualidad' }: { id?: string }) {
       finally {pendiente=false; if(!controller.signal.aborted) setListo(true);}
     }
     void cargar();
-    const timer = setInterval(cargar,60000);
+    const timer = setInterval(cargar,900_000);
     document.addEventListener('visibilitychange',cargar);
     return ()=>{controller.abort();clearInterval(timer);document.removeEventListener('visibilitychange',cargar);};
   },[]);
   return <section id={id} className="club-panel"><p className="club-kicker">Desde Avellaneda</p><h2>Noticias oficiales</h2>
-    {feed?.notas.length ? <div className="club-grid">{feed.notas.map(n=><article key={n.href}><a href={n.href} target="_blank" rel="noreferrer">{n.titulo} ↗</a></article>)}</div> : <p>{listo?'Los titulares están disponibles en el sitio del club.':'Cargando titulares…'}</p>}
+    {feed?.notas.length ? <div className="club-grid">{feed.notas.map(n=><article key={n.href}><a href={n.href} target="_blank" rel="noreferrer">{n.titulo} ↗</a></article>)}</div>
+      : listo ? <p>Los titulares están disponibles en el sitio del club.</p>
+        : <div className="club-grid" role="status" aria-label="Cargando titulares">{[0,1,2].map((i)=><div key={i} className="club-skeleton h-20" />)}</div>}
     <div className="club-actions"><a href={noticias} target="_blank" rel="noreferrer">Noticias de Racing ↗</a><a href="https://pass.racingclub.com.ar/" target="_blank" rel="noreferrer">RacingPass ↗</a><a href="https://racing-filial-trelew-chanchi.vercel.app" target="_blank" rel="noreferrer">Web de la filial ↗</a></div>
     </section>;
 }

@@ -2,7 +2,7 @@ import { parse } from 'next/dist/compiled/node-html-parser';
 import { noticias, type RacingFeed } from '@/lib/racing';
 
 async function pagina(url: string) {
-  const res = await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(8000)});
+  const res = await fetch(url,{next:{revalidate:900},signal:AbortSignal.timeout(8000)});
   if (!res.ok) throw new Error('Fuente no disponible');
   return parse(await res.text());
 }
@@ -25,6 +25,6 @@ export async function GET() {
   const data: RacingFeed = { notas, consultado: new Date().toISOString() };
   // Las versiones instaladas antes de la migración todavía esperan este campo.
   return Response.json({ ...data, tablas: [] }, {
-    headers: { 'Cache-Control': notas.length ? 'public, s-maxage=60' : 'no-store' },
+    headers: { 'Cache-Control': notas.length ? 'public, s-maxage=900, stale-while-revalidate=900' : 'no-store' },
   });
 }

@@ -1,11 +1,15 @@
 {
   "name": "Filial Trelew Chanchi Estévez",
   "short_name": "Filial Trelew",
-  "description": "Actualidad de Racing, comunicados y gestión de socios de la Filial Trelew.",
+  "description": "Fixture de Racing, beneficios y portal de socios de la Filial Trelew, Chubut.",
+  "id": "/",
   "start_url": "/",
+  "scope": "/",
+  "lang": "es-AR",
   "display": "standalone",
-  "background_color": "#FFFFFF",
-  "theme_color": "#0284c7",
+  "background_color": "#061323",
+  "theme_color": "#061323",
+  "categories": ["sports", "lifestyle"],
   "icons": [
     {
       "src": "/logos/icon-192.png",

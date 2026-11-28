@@ -8,6 +8,7 @@ import Fixture from '@/components/Fixture';
 import Racing from '@/components/Racing';
 import Beneficios from '@/components/Beneficios';
 import SocioSkeleton from '@/components/SocioSkeleton';
+import { InstalarFilial } from '@/components/InstalarFilial';
 
 const WHATSAPP_FILIAL = '5492804588309';
 
@@ -193,9 +194,9 @@ export default function HomePage() {
             onClick={() => setIsMenuOpen((open) => !open)}
             aria-expanded={isMenuOpen}
             aria-controls="menu-principal"
-            className="flex items-center gap-2 rounded-xl border border-sky-400/25 bg-slate-900/80 p-2 text-sky-100 transition hover:border-sky-300"
+            className="flex min-h-11 items-center gap-2 rounded-xl border border-sky-400/25 bg-slate-900/80 px-3 text-sky-100 transition hover:border-sky-300"
           >
-            <span className="hidden text-xs font-bold uppercase tracking-widest sm:block">Menú</span>
+            <span className="text-xs font-bold uppercase tracking-widest">Menú</span>
             <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path
                 strokeLinecap="round"
@@ -210,6 +211,7 @@ export default function HomePage() {
         <nav
           id="menu-principal"
           aria-label="Navegación principal"
+          inert={!isMenuOpen}
           className={`overflow-hidden border-t border-sky-400/15 bg-slate-950/95 transition-all duration-300 ${
             isMenuOpen ? 'max-h-96 py-4' : 'max-h-0'
           }`}
@@ -377,7 +379,7 @@ export default function HomePage() {
                     allowFlip={socioEncontrado.cuota_al_dia === 'si'}
                   />
                 </div>
-                <a className="block rounded-xl bg-sky-950 p-3 text-center font-bold text-sky-200" href="/beneficios">Consultar beneficios por provincia</a>
+                <a className="block rounded-xl bg-sky-950 p-3 text-center font-bold text-sky-200" href="/beneficios">Ver comercios y beneficios</a>
                 {socioEncontrado.cuota_al_dia !== 'si' && (
                   <p className="text-xs font-semibold text-orange-200">
                     La vista básica se mantiene; el dorso y la impresión se habilitan al regularizar la cuota.
@@ -410,38 +412,40 @@ export default function HomePage() {
       <div className="relative z-10 pt-16">
         <section
           id="inicio"
-          className="mx-auto flex min-h-[72svh] max-w-7xl flex-col items-center justify-center px-5 py-20 text-center"
+          className="filial-portada flex min-h-[58svh] flex-col items-center justify-center px-5 py-12 text-center sm:min-h-[66svh] sm:py-16"
         >
           <img
             src="/logos/Logo1.png"
             alt="Escudo de la Filial Racing Club Trelew"
-            className="mb-6 h-24 w-24 rounded-full border border-sky-300/40 bg-white/5 object-contain p-2 shadow-[0_0_35px_rgba(56,189,248,0.25)]"
+            className="mb-5 h-20 w-20 rounded-full border border-sky-200/70 bg-slate-950/75 object-contain p-2 sm:h-24 sm:w-24"
           />
           <p className="mb-3 text-xs font-bold uppercase tracking-[0.3em] text-sky-300">
-            Racing Club · Chubut
+            Racing Club · Trelew, Chubut
           </p>
           <h1 className="max-w-4xl text-4xl font-black uppercase leading-tight tracking-wide text-white drop-shadow-[0_0_25px_rgba(56,189,248,0.25)] sm:text-6xl md:text-7xl">
             Filial Trelew
             <span className="mt-2 block text-sky-300">“Chanchi Estévez”</span>
           </h1>
-          <p className="mt-6 max-w-2xl font-sans text-base leading-relaxed text-slate-200 sm:text-lg">
-            Actualidad de Racing, información oficial y novedades de nuestra comunidad académica en Trelew.
+          <p className="mt-5 max-w-lg font-sans text-base leading-relaxed text-slate-100 sm:text-lg">
+            El fixture de Racing, los beneficios en Trelew y el acceso al portal de socios.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <a
-              href="#actualidad"
-              className="rounded-xl bg-sky-400 px-6 py-3 text-xs font-black uppercase tracking-wider text-slate-950 shadow-[0_0_24px_rgba(56,189,248,0.25)] transition hover:bg-sky-300"
+              href="#proximo-partido"
+              className="portada-accion rounded-xl bg-sky-300 px-5 py-3 text-sm font-black uppercase tracking-wide text-slate-950 transition hover:bg-sky-200"
             >
-              Ver actualidad
+              Fixture 2027
             </a>
             <button
               type="button"
               onClick={abrirModal}
-              className="rounded-xl border border-sky-300/40 bg-slate-900/60 px-6 py-3 text-xs font-black uppercase tracking-wider text-sky-100 transition hover:border-sky-200"
+              className="portada-accion rounded-xl border border-sky-200/60 bg-slate-950/65 px-5 py-3 text-sm font-black uppercase tracking-wide text-sky-50 transition hover:border-sky-100"
             >
               Portal de socios
             </button>
+            <a href="/beneficios" className="portada-accion rounded-xl border border-sky-200/50 bg-slate-950/65 px-5 py-3 text-sm font-black uppercase tracking-wide text-sky-50 transition hover:border-sky-100">Beneficios</a>
           </div>
+          <InstalarFilial />
           {audioError && (
             <p role="status" className="mt-4 text-xs text-amber-200">
               {audioError}

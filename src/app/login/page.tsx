@@ -126,7 +126,8 @@ export default function LoginPage() {
       console.info('[Supabase Auth] inicio de sesión exitoso');
       router.refresh();
       const destino = new URLSearchParams(window.location.search).get('destino');
-      router.push(destino === 'fixture' ? '/admin/fixture' : '/admin');
+      const paneles: Record<string, string> = { fixture: '/admin/fixture', posiciones: '/admin/fixture?seccion=posiciones', comercios: '/admin/comercios' };
+      router.push(destino && Object.hasOwn(paneles, destino) ? paneles[destino] : '/admin');
     } catch (error) {
       console.error('[Supabase Auth] error inesperado al iniciar sesión', describirErrorAuth(error));
       setErrorAdmin('No se pudo conectar con el servicio de autenticación. Intentá nuevamente.');
@@ -254,7 +255,7 @@ export default function LoginPage() {
                     allowFlip={socioEncontrado.cuota_al_dia === 'si'}
                   />
                 </div>
-                <a className="block rounded-xl bg-sky-950 p-3 text-center font-bold text-sky-200" href="/beneficios">Consultar beneficios por provincia</a>
+                <a className="block rounded-xl bg-sky-950 p-3 text-center font-bold text-sky-200" href="/beneficios">Ver comercios y beneficios</a>
 
                 <button
                   onClick={() => { setSocioEncontrado(null); setDniConsulta(''); setCodigoPortal(''); }}

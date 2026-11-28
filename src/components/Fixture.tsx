@@ -3,8 +3,8 @@
 import Image from 'next/image';
 import { useCallback, useEffect, useState } from 'react';
 import {
-  leerCompetencias, leerPartidos, leerPosiciones, leerProximoPartido, TEMPORADA_FIXTURE,
-  ESTADOS_PARTIDO, ZONA_HORARIA_FIXTURE,
+  leerCompetencias, leerCruces, leerPartidos, leerPosiciones, leerProximoPartido, TEMPORADA_FIXTURE,
+  ESTADOS_PARTIDO, TRAMOS_PARTIDO, ZONA_HORARIA_FIXTURE,
   type CompetenciaFixture, type EquipoFixture, type FiltroFixture, type PartidoFixture,
 } from '@/lib/fixture';
 import styles from './Fixture.module.css';
@@ -13,19 +13,23 @@ const zonaHoraria = ZONA_HORARIA_FIXTURE;
 const fechaLarga = new Intl.DateTimeFormat('es-AR', { timeZone: zonaHoraria, weekday: 'long', day: 'numeric', month: 'long' });
 const fechaCorta = new Intl.DateTimeFormat('es-AR', { timeZone: zonaHoraria, day: 'numeric', month: 'short' });
 const horario = new Intl.DateTimeFormat('es-AR', { timeZone: zonaHoraria, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+const diaTentativo = new Intl.DateTimeFormat('es-AR', { timeZone: 'UTC', day: 'numeric', month: 'short' });
+const collator = new Intl.Collator('es-AR', { numeric: true, sensitivity: 'base' });
 const filtros: { valor: FiltroFixture; texto: string }[] = [
   { valor: 'todos', texto: 'Todos' }, { valor: 'proximos', texto: 'Próximos' }, { valor: 'jugados', texto: 'Jugados' },
 ];
 
-function useLecturaFixture<T>(consultar: (signal: AbortSignal) => Promise<T>) {
+function useLecturaFixture<T>(consultar: (signal: AbortSignal) => Promise<T>, intervalo = 300_000) {
   const [lectura, guardar] = useState<{ consulta: typeof consultar; datos?: T; error: boolean }>();
   const [revision, pedirRevision] = useState(0);
 
   useEffect(() => {
     let vigente = true;
     let peticion: AbortController | undefined;
+    let ultimaConsulta = 0;
     async function actualizar() {
-      if (document.hidden || peticion) return;
+      if (document.hidden || peticion || Date.now() - ultimaConsulta < intervalo) return;
+      ultimaConsulta = Date.now();
       const control = new AbortController();
       peticion = control;
       const limite = window.setTimeout(() => control.abort(), 15_000);
@@ -43,7 +47,7 @@ function useLecturaFixture<T>(consultar: (signal: AbortSignal) => Promise<T>) {
     }
 
     void actualizar();
-    const timer = window.setInterval(actualizar, 60_000);
+    const timer = window.setInterval(actualizar, intervalo);
     document.addEventListener('visibilitychange', actualizar);
     return () => {
       vigente = false;
@@ -51,10 +55,17 @@ function useLecturaFixture<T>(consultar: (signal: AbortSignal) => Promise<T>) {
       window.clearInterval(timer);
       document.removeEventListener('visibilitychange', actualizar);
     };
-  }, [consultar, revision]);
+  }, [consultar, intervalo, revision]);
 
   const actual = lectura?.consulta === consultar ? lectura : undefined;
   return { datos: actual?.datos, error: actual?.error ?? false, reintentar: () => pedirRevision((valor) => valor + 1) };
+}
+
+function CargandoFixture({ texto, grande = false }: { texto: string; grande?: boolean }) {
+  return <div className={styles.cargando} role="status" aria-label={texto}>
+    <div className={'club-skeleton ' + (grande ? styles.cargandoGrande : styles.cargandoFila)} />
+    {!grande && <div className={'club-skeleton ' + styles.cargandoFila} />}
+  </div>;
 }
 
 function ErrorFixture({ mensaje, reintentar }: { mensaje: string; reintentar: () => void }) {
@@ -113,7 +124,7 @@ function DetallesPartido({ partido }: { partido: PartidoFixture }) {
 }
 
 function ProximoPartido() {
-  const { datos: partido, error, reintentar } = useLecturaFixture(leerProximoPartido);
+  const { datos: partido, error, reintentar } = useLecturaFixture(leerProximoPartido, 60_000);
 
   return <section id="proximo-partido" className={`${styles.panel} ${styles.destacado}`} aria-labelledby="titulo-proximo-partido">
     <header className={styles.cabecera}>
@@ -135,10 +146,10 @@ function ProximoPartido() {
           <Marcador partido={partido} />
           <EquipoPartido equipo={partido.visitante} destacado />
         </div>
-        <time className={styles.fechaPrincipal} dateTime={partido.fecha_hora}>
+        {partido.fecha_hora && <time className={styles.fechaPrincipal} dateTime={partido.fecha_hora}>
           {fechaLarga.format(new Date(partido.fecha_hora))} · {horario.format(new Date(partido.fecha_hora))} h
           <small>Hora argentina</small>
-        </time>
+        </time>}
         <DetallesPartido partido={partido} />
         {partido.nota_filial && <p className={styles.notaFilial}><strong>Filial Trelew</strong>{partido.nota_filial}</p>}
       </div>
@@ -147,7 +158,7 @@ function ProximoPartido() {
         <h3>Pretemporada {TEMPORADA_FIXTURE}</h3>
         <p>El próximo partido aparecerá acá cuando se confirme la fecha.</p>
       </div>
-    ) : <p className={styles.mensaje} role="status">Buscando el próximo partido…</p>)}
+    ) : <CargandoFixture texto="Buscando el próximo partido" grande />)}
   </section>;
 }
 
@@ -163,11 +174,13 @@ function SeleccionarCompetencia({ competencias, valor, cambiar }: {
 }
 
 function PartidoEnCalendario({ partido }: { partido: PartidoFixture }) {
-  const fecha = new Date(partido.fecha_hora);
+  const fecha = partido.fecha_hora ? new Date(partido.fecha_hora) : null;
   return <li className={styles.filaPartido}>
     <div className={styles.datosFecha}>
-      <time dateTime={partido.fecha_hora}><strong>{fechaCorta.format(fecha)}</strong> · {horario.format(fecha)} h</time>
-      <span>{partido.instancia}</span>
+      {fecha && partido.fecha_hora ? <time dateTime={partido.fecha_hora}><strong>{fechaCorta.format(fecha)}</strong> · {horario.format(fecha)} h</time>
+        : partido.fecha_estimada ? <time dateTime={partido.fecha_estimada}><strong>{diaTentativo.format(new Date(partido.fecha_estimada))}</strong> · Hora a confirmar</time>
+          : <span>Fecha a confirmar</span>}
+      {partido.tramo && <span className={styles.tramo}>{TRAMOS_PARTIDO[partido.tramo]}</span>}
       <EstadoPartido estado={partido.estado} />
     </div>
     <div className={styles.cruce}>
@@ -177,6 +190,67 @@ function PartidoEnCalendario({ partido }: { partido: PartidoFixture }) {
     </div>
     <DetallesPartido partido={partido} />
   </li>;
+}
+
+function agruparPartidos(partidos: PartidoFixture[], nombre: (partido: PartidoFixture) => string) {
+  const grupos = new Map<string, PartidoFixture[]>();
+  for (const partido of partidos) {
+    const clave = nombre(partido);
+    const grupo = grupos.get(clave);
+    if (grupo) grupo.push(partido);
+    else grupos.set(clave, [partido]);
+  }
+  return [...grupos.entries()];
+}
+
+function globalDeLlave(partidos: PartidoFixture[]) {
+  if (partidos.length !== 2) return null;
+  const ida = partidos.find(({ tramo }) => tramo === 'ida');
+  const vuelta = partidos.find(({ tramo }) => tramo === 'vuelta');
+  if (!ida || !vuelta || ida.estado !== 'finalizado' || vuelta.estado !== 'finalizado' ||
+    ida.goles_local === null || ida.goles_visitante === null || vuelta.goles_local === null || vuelta.goles_visitante === null) return null;
+  const ordenIgual = ida.local.nombre === vuelta.local.nombre && ida.visitante.nombre === vuelta.visitante.nombre;
+  if (!ordenIgual && (ida.local.nombre !== vuelta.visitante.nombre || ida.visitante.nombre !== vuelta.local.nombre)) return null;
+  const local = ida.goles_local + (ordenIgual ? vuelta.goles_local : vuelta.goles_visitante);
+  const visitante = ida.goles_visitante + (ordenIgual ? vuelta.goles_visitante : vuelta.goles_local);
+  return ida.local.nombre_corto + ' ' + local + '–' + visitante + ' ' + ida.visitante.nombre_corto;
+}
+
+const etapasCopa = [/preliminar|previa/i, /32avos|treintaidosavos/i, /16avos|dieciseisavos/i, /octavos|8vos/i, /cuartos|4tos/i, /semifinal/i, /^final/i];
+const ordenCopa = (fase: string) => {
+  const indice = etapasCopa.findIndex((patron) => patron.test(fase));
+  return indice < 0 ? etapasCopa.length : indice;
+};
+const ordenTramo = { unico: 0, ida: 1, vuelta: 2 };
+
+function LlavesCompetencia({ competencia }: { competencia: string }) {
+  const consultar = useCallback((signal: AbortSignal) => leerCruces(competencia, signal), [competencia]);
+  const { datos, error, reintentar } = useLecturaFixture(consultar);
+  const fases = agruparPartidos(datos ?? [], ({ instancia }) => instancia)
+    .sort(([primera], [segunda]) => ordenCopa(primera) - ordenCopa(segunda) || collator.compare(primera, segunda));
+
+  return <>
+    {error && <ErrorFixture mensaje="No pudimos actualizar las llaves." reintentar={reintentar} />}
+    {!datos && !error && <CargandoFixture texto="Cargando llaves" />}
+    {datos && !datos.length && <p className={styles.mensaje}>Todavía no hay llaves eliminatorias cargadas.</p>}
+    {fases.map(([fase, cruces]) => <div key={fase} className={styles.jornada}>
+      <h3>{fase}</h3>
+      <div className={styles.llaves}>
+        {agruparPartidos(cruces, ({ llave }) => llave ?? fase)
+          .sort(([primera], [segunda]) => collator.compare(primera, segunda))
+          .map(([llave, partidos]) => {
+            const global = globalDeLlave(partidos);
+            return <article key={llave} className={styles.llave}>
+              <header><h4>{llave}</h4>{global && <span>Global · {global}</span>}</header>
+              <ul className={styles.listaPartidos}>
+                {[...partidos].sort((a, b) => ordenTramo[a.tramo ?? 'unico'] - ordenTramo[b.tramo ?? 'unico'])
+                  .map((partido) => <PartidoEnCalendario key={partido.id} partido={partido} />)}
+              </ul>
+            </article>;
+          })}
+      </div>
+    </div>)}
+  </>;
 }
 
 function PaginaCalendario({ competencia, filtro, pagina, cambiar }: {
@@ -189,12 +263,12 @@ function PaginaCalendario({ competencia, filtro, pagina, cambiar }: {
   return <>
     {error && <ErrorFixture mensaje="No pudimos actualizar el fixture." reintentar={reintentar} />}
     {datos?.partidos.length ? (
-      <ul className={styles.listaPartidos}>
-        {datos.partidos.map((partido) => <PartidoEnCalendario key={partido.id} partido={partido} />)}
-      </ul>
-    ) : !error && <p className={styles.mensaje} role="status">
-      {datos ? 'No hay partidos para esta selección.' : 'Cargando partidos…'}
-    </p>}
+      agruparPartidos(datos.partidos, ({ instancia }) => instancia).map(([instancia, partidos]) => <div key={instancia} className={styles.jornada}>
+        <h3>{instancia}</h3>
+        <ul className={styles.listaPartidos}>{partidos.map((partido) => <PartidoEnCalendario key={partido.id} partido={partido} />)}</ul>
+      </div>)
+    ) : !error && (datos ? <p className={styles.mensaje} role="status">No hay partidos para esta selección.</p>
+      : <CargandoFixture texto="Cargando partidos" />)}
     {(pagina > 0 || datos?.hayMas) && <nav className={styles.paginacion} aria-label="Páginas del fixture">
       <button type="button" disabled={pagina === 0} onClick={() => cambiar(pagina - 1)}>Anterior</button>
       <span aria-live="polite">Página {pagina + 1}</span>
@@ -203,15 +277,22 @@ function PaginaCalendario({ competencia, filtro, pagina, cambiar }: {
   </>;
 }
 
-function CalendarioCompetencia({ competencia }: { competencia: string }) {
+function CalendarioCompetencia({ competencia }: { competencia: CompetenciaFixture }) {
   const [filtro, ponerFiltro] = useState<FiltroFixture>('todos');
   const [pagina, ponerPagina] = useState(0);
+  const [llaves, verLlaves] = useState(false);
   return <>
-    <div className={styles.filtros} role="group" aria-label="Filtrar partidos">
+    {competencia.tipo === 'copa' && <div className={styles.filtros} role="group" aria-label="Vista de la copa">
+      <button type="button" aria-pressed={!llaves} onClick={() => verLlaves(false)}>Partidos</button>
+      <button type="button" aria-pressed={llaves} onClick={() => verLlaves(true)}>Llaves</button>
+    </div>}
+    {llaves ? <LlavesCompetencia competencia={competencia.id} /> : <>
+      <div className={styles.filtros} role="group" aria-label="Filtrar partidos">
       {filtros.map(({ valor, texto }) => <button type="button" key={valor} aria-pressed={filtro === valor}
         onClick={() => { ponerFiltro(valor); ponerPagina(0); }}>{texto}</button>)}
-    </div>
-    <PaginaCalendario competencia={competencia} filtro={filtro} pagina={pagina} cambiar={ponerPagina} />
+      </div>
+      <PaginaCalendario competencia={competencia.id} filtro={filtro} pagina={pagina} cambiar={ponerPagina} />
+    </>}
   </>;
 }
 
@@ -253,9 +334,8 @@ function TablaPosiciones({ competencia }: { competencia: string }) {
           </tbody>
         </table>
       </div>
-    </> : !error && <p className={styles.mensaje} role="status">
-      {datos ? 'Todavía no hay posiciones cargadas para esta competencia.' : 'Cargando posiciones…'}
-    </p>}
+    </> : !error && (datos ? <p className={styles.mensaje} role="status">Todavía no hay posiciones cargadas para esta competencia.</p>
+      : <CargandoFixture texto="Cargando posiciones" />)}
   </>;
 }
 
@@ -265,7 +345,7 @@ export default function Fixture() {
   const [tabla, elegirTabla] = useState('');
   const competenciaCalendario = competencias?.find(({ id }) => id === calendario) ?? competencias?.[0];
   const competenciaTabla = competencias?.find(({ id }) => id === tabla) ?? competencias?.[0];
-  const sinCompetencias = competencias ? 'Todavía no hay competencias activas para esta temporada.' : 'Cargando competencias…';
+  const sinCompetencias = 'Todavía no hay competencias activas para esta temporada.';
 
   return <div className={styles.deportes}>
     <ProximoPartido />
@@ -274,8 +354,9 @@ export default function Fixture() {
       {error && <ErrorFixture mensaje="No pudimos actualizar las competencias." reintentar={reintentar} />}
       {competencias && competenciaCalendario ? <>
         <SeleccionarCompetencia competencias={competencias} valor={competenciaCalendario.id} cambiar={elegirCalendario} />
-        <CalendarioCompetencia key={competenciaCalendario.id} competencia={competenciaCalendario.id} />
-      </> : !error && <p className={styles.mensaje} role="status">{sinCompetencias}</p>}
+        <CalendarioCompetencia key={competenciaCalendario.id} competencia={competenciaCalendario} />
+      </> : !error && (competencias ? <p className={styles.mensaje} role="status">{sinCompetencias}</p>
+        : <CargandoFixture texto="Cargando competencias" />)}
     </section>
     <section id="fixture" className={styles.panel} aria-labelledby="titulo-posiciones">
       <h2 id="titulo-posiciones">Tabla de posiciones</h2>
@@ -283,7 +364,8 @@ export default function Fixture() {
         <SeleccionarCompetencia competencias={competencias} valor={competenciaTabla.id} cambiar={elegirTabla} />
         <TablaPosiciones key={competenciaTabla.id} competencia={competenciaTabla.id} />
       </> : error ? <ErrorFixture mensaje="No pudimos cargar las competencias para las posiciones." reintentar={reintentar} />
-        : <p className={styles.mensaje} role="status">{sinCompetencias}</p>}
+        : competencias ? <p className={styles.mensaje} role="status">{sinCompetencias}</p>
+          : <CargandoFixture texto="Cargando competencias para la tabla" />}
     </section>
   </div>;
 }

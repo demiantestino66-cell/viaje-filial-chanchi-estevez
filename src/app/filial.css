@@ -26,6 +26,65 @@
 .club-table .racing-row {background:#174560;color:white;font-weight:800;}
 .club-panel .club-ok,.club-panel .club-warn {padding:14px;border-radius:12px;font-weight:750;background:#124b39;color:#d0fae1;}
 .club-panel .club-warn {background:#513418;color:#ffdfab;}
+.club-skeleton {position:relative; overflow:hidden; border-radius:14px; background:#7fcffa1f; min-height:1rem;}
+.club-skeleton::after {content:''; position:absolute; inset:0; transform:translateX(-100%); background:linear-gradient(90deg,transparent,#bbebff22,transparent); animation:filial-cargando 1.7s ease-in-out infinite;}
+@keyframes filial-cargando { to { transform:translateX(100%); } }
+
+.admin-nav {display:flex; flex-wrap:wrap; align-items:center; gap:.4rem; margin:0 0 1.25rem; padding:.4rem; border:1px solid #32516a; border-radius:16px; background:#091c2e; color:#d4efff;}
+.admin-nav a,.club-panel .admin-nav a {display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:.5rem .75rem; border-radius:10px; color:inherit; text-decoration:none; font-weight:750; font-size:.9rem; transition:background-color .18s,color .18s;}
+.admin-nav a:hover,.admin-nav a:focus-visible {background:#204660;}
+.admin-nav a[aria-current],.club-panel .admin-nav a[aria-current] {background:#bcecff; color:#092136;}
+.fixture-admin-nav {margin-top:.75rem; width:max-content; max-width:100%;}
+.partido-rapido label {display:grid; gap:.25rem; min-width:0;}
+.partido-rapido label:first-child {grid-column:1/-1;}
+@media(min-width:640px){.partido-rapido label:first-child {grid-column:auto;}}
+
+.comercios-panel {width:min(100%,74rem);}
+.comercios-cabecera {display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:.5rem 2rem; padding-bottom:1.2rem; border-bottom:1px solid #52768b73;}
+.comercios-cabecera > div {max-width:42rem;}
+.club-panel .comercios-validar {flex:none;}
+.comercios-filtros {display:grid; grid-template-columns:1fr; gap:.8rem; margin:1.25rem 0;}
+.comercios-filtros label,.editor-texto {display:grid; gap:.4rem;}
+.comercios-grilla {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr)); align-items:stretch; gap:1rem; margin-top:1.5rem;}
+.comercios-skeleton {min-height:16rem;}
+.comercios-vacio {margin-top:1.25rem; padding:1rem 1.25rem; border-radius:14px; border:1px dashed #62839b;}
+.comercio-tarjeta {overflow:hidden; border:1px solid #517d9b; border-radius:17px; background:#0c2135; display:flex; flex-direction:column; overflow-wrap:anywhere; box-shadow:0 12px 30px #040e1860;}
+.comercio-imagen,.comercio-sin-imagen {display:grid; place-items:center; aspect-ratio:16/9; width:100%; height:auto; object-fit:contain; background:#e8f6ff;}
+.comercio-sin-imagen {background:repeating-linear-gradient(90deg,#12324a,#12324a 20%,#1c425d 20%,#1c425d 40%); color:#eaf8ff;}
+.comercio-sin-imagen span {display:grid; place-items:center; min-width:3.4rem; min-height:3.4rem; border:1px solid #b8e7fa80; border-radius:50%; background:#0a243c; font-weight:800; font-size:1.35rem;}
+.comercio-contenido {display:flex; flex-direction:column; flex:1; padding:1rem;}
+.comercio-etiquetas,.comercio-enlaces {display:flex; flex-wrap:wrap; align-items:center; gap:.5rem;}
+.comercio-etiquetas {justify-content:space-between; margin-bottom:.3rem;}
+.comercio-etiquetas small {text-transform:uppercase; letter-spacing:.06em; font-size:.72rem;}
+.comercio-destacado {display:inline-block; padding:.28rem .5rem; border-radius:7px; background:#bcecff; color:#102d42; font-size:.82rem;}
+.club-panel .comercio-direccion,.club-panel .comercio-condiciones {font-size:.85rem; color:#adcbdf; margin:.25rem 0;}
+.club-panel .comercio-beneficio {color:#f3f9ff;}
+.comercio-enlaces {padding-top:.6rem; margin-top:auto;}
+.club-panel .comercio-enlaces a,.comercio-enlaces span {color:#bcecff; padding:0 .6rem; border:1px solid #456780; border-radius:8px; font-size:.82rem; text-decoration:none; transition:background-color .16s;}
+.comercio-enlaces span {display:inline-flex; align-items:center; min-height:44px;}
+.club-panel .comercio-enlaces a:hover,.club-panel .comercio-enlaces a:focus-visible {background:#21516f;}
+.editor-comercios {display:grid; gap:1.25rem; align-items:start; scroll-margin-top:1rem;}
+.editor-comercios legend {font-size:1.35rem; font-weight:800; color:#d5f4ff;}
+.editor-comercios .club-form {grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));}
+.editor-texto textarea {width:100%; padding:.65rem; border:1px solid #507087; border-radius:9px; background:#071929; color:white; font-size:16px;}
+.editor-detalles {margin:1rem 0; padding:.6rem .8rem; border:1px solid #3f627b; border-radius:11px;}
+.editor-detalles summary {min-height:44px; padding:.65rem 0; cursor:pointer; color:#bfeaff; font-weight:700;}
+.club-panel .editor-previa-titulo {font-size:1.05rem; margin:.3rem 0 .65rem;}
+.editor-comercio-fila {display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:.4rem 1rem; padding:.75rem 1rem; border:1px solid #3f627b; border-radius:11px; overflow-wrap:anywhere;}
+.editor-comercio-fila p {margin:.25rem 0;}
+.editor-comercio-acciones {display:flex; flex-wrap:wrap; gap:0 1rem;}
+.editor-comercio-confirmar {width:100%; border-top:1px solid #3f627b; padding-top:.6rem;}
+@media(min-width:520px){.comercios-filtros {grid-template-columns:minmax(12rem,2fr) minmax(10rem,1fr);}}
+@media(min-width:800px){.editor-comercios {grid-template-columns:minmax(0,2fr) minmax(14rem,1fr);}}
+
+.filial-portada {position:relative; isolation:isolate; margin:0 auto; max-width:88rem; color:#f6fbff; background:#091b2b;}
+.filial-portada::before {content:''; position:absolute; z-index:-1; inset:0; background:linear-gradient(0deg,#061323 3%,#07192a66 95%),linear-gradient(90deg,#07192aaa 20%,#07192a22 100%),url('/galeria/Foto1.webp') center 42%/cover no-repeat;}
+.filial-portada::after {content:''; z-index:-1; position:absolute; inset:auto 0 0; height:4px; background:linear-gradient(90deg,#75caee,#e4f6fd 48%,#75caee);}
+.filial-portada .portada-accion {display:inline-flex; align-items:center; justify-content:center; min-height:46px;}
+.instalar-filial {margin:1.5rem auto; max-width:40rem; font-family:Inter,system-ui,sans-serif;}
+.instalar-filial summary,.instalar-filial button {cursor:pointer; min-height:44px; display:inline-flex; align-items:center; gap:.5rem; font-size:.9rem; font-weight:750; color:#bcecff;}
+@media(display-mode:standalone){.instalar-filial{display:none;}}
+@media(prefers-reduced-motion:reduce){.club-skeleton::after{animation:none;} .admin-nav a,.comercio-enlaces a{transition:none;}}
 @media(prefers-reduced-motion:reduce){.carnet-card,.portal-dialog-enter,.portal-dialog-exit{animation:none!important;transition:none!important;}}
 
 

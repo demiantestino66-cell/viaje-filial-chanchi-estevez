@@ -7,7 +7,7 @@ La portada reúne noticias oficiales, el fixture y las posiciones 2027 del prime
 - **Comisión.** Entrar por Administración. En la ficha se aprueba o rechaza la solicitud, se registra el estado de la cuota y se obtiene el código privado que se entrega al titular. El padrón y el CSV incluyen los lotes sucesivos de la consulta.
 - **Socio.** Entrar con DNI y código privado. La credencial tiene frente y dorso. Con aprobación y cuota al día se puede imprimir en A4 o guardar como PDF desde el navegador. La comisión puede usar el mismo diseño al emitirla.
 - **Comercio.** Escanear el QR del carnet o escribir sus 16 caracteres en `/validar`. Tocar **Consultar vigencia ahora** y comparar el titular y la terminación del DNI. La consulta vuelve a Supabase y requiere conexión. El código para comercios es distinto del código privado para acceder al portal.
-- **Convenios.** Abrir **Administrar comercios y promociones** en el panel. Indicar comercio, provincia, localidad, dirección y condiciones. Los convenios publicados aparecen en `/beneficios`. Se pueden editar, pausar y reactivar.
+- **Comercios.** Abrir **Comercios** en Administración. Crear el beneficio, cargar el logo desde el equipo y revisar la tarjeta antes de publicarla. Los comercios activos y vigentes aparecen en **Beneficios**.
 - **Cuotas.** La comisión mantiene el estado en la ficha. El sistema usa ese estado al verificar el carnet. La cobranza automática y los vencimientos por calendario requieren una definición contable de la filial.
 
 ## Auditoría del proyecto recibido
@@ -63,11 +63,28 @@ La salida a producción todavía requiere comprobar correo de confirmación, alt
 
 ## Cómo cargar y actualizar el fixture 2027
 
+Las herramientas de edición rápida y carga masiva requieren las migraciones **comercios_filial** y **carga_masiva_partidos**. Aplicá primero **comercios_filial** y después **carga_masiva_partidos**.
+
 Aplicá una vez la migración de comisión `supabase/migrations/20261127230836_restringir_comision.sql` y la del fixture `supabase/migrations/20261127214021_fixture_2027.sql` en el Supabase configurado en la app. Después de [cargar los equipos y escudos](#importar-equipos-y-escudos-desde-espn), iniciá sesión como comisión y entrá a **Administración → Administrar fixture 2027** (`/admin/fixture`). La lectura del fixture y la descarga de escudos son públicas.
 
 1. En **Torneos**, creá la competencia como Liga o Copa. El menor orden aparece primero. Activala para publicarla o desactivala para retirarla de los selectores y del próximo partido.
 2. En **Partidos**, elegí la competencia, los equipos y la fecha y hora tal como se anuncian en Argentina. Podés agregar estadio, TV y una nota pública de la filial. Para cerrar el partido, elegí **Finalizado** y guardá ambos goles, incluso si fue 0–0. **Postergado** lo retira de Próximos hasta que confirmes la nueva fecha y lo vuelvas a marcar **Programado**.
-3. En **Posiciones**, elegí competencia y zona, pegá la tabla y tocá **Previsualizar**. Revisá los equipos y usá **Guardar posiciones** para aplicar todo el lote. Los equipos ausentes del pegado conservan sus datos. La clasificación se actualiza por separado del resultado de cada partido.
+3. En **Partidos** usá **Edición rápida** en la fila para actualizar marcador y estado. **Editar ficha** abre además horario, llave, estadio, transmisión y nota pública.
+4. En **Posiciones**, elegí competencia y zona, pegá la tabla y tocá **Previsualizar**. Revisá los equipos y usá **Guardar posiciones** para aplicar todo el lote. Los equipos ausentes del pegado conservan sus datos. La clasificación se actualiza por separado del resultado de cada partido.
+
+### Cargar un fixture completo
+
+Elegí la competencia en **Partidos → Cargar partidos en lote**. Pegá desde la planilla o usá un CSV separado por coma o punto y coma. Los encabezados obligatorios son **Instancia**, **Local** y **Visitante**. Podés agregar columnas en cualquier orden.
+
+| Columnas | Cómo completarlas |
+| --- | --- |
+| Instancia, Local, Visitante | Usá **Fecha 1**, **Fecha 2** o **Cuartos de final**. Se aceptan los nombres y siglas del catálogo. |
+| Fecha, Hora | Fecha en **DD/MM/AAAA** o **AAAA-MM-DD**. Hora argentina en **HH:MM**. Si solo se sabe el día, dejá Hora vacía. Si todavía no hay fecha, dejá las dos celdas vacías. |
+| Llave, Tramo | Usá la misma instancia y llave para los dos partidos del cruce. Indicá **Ida**, **Vuelta** o **Partido único**. |
+| Estado, Goles local, Goles visitante | El estado inicial es **Programado**. Para **Finalizado**, completá los dos goles. **En vivo** y **Postergado** también están disponibles. |
+| Estadio, Transmisión, Nota filial | Campos opcionales para la ficha del partido. |
+
+Previsualizá el lote y tocá **Guardar lote de partidos**. Podés pegar hasta 600 partidos de una vez. Si repetís una fila con la misma instancia, equipos, llave y tramo, la app conserva el registro guardado. Para modificarlo usá su ficha o la edición rápida. En competencias de tipo **Copa**, la vista **Llaves** agrupa ida y vuelta y muestra el global cuando terminan ambos partidos.
 
 ### Formato para pegar posiciones
 
@@ -79,7 +96,27 @@ Pos,Equipo,Pts,PJ,PG,PE,PP,GF,GC
 
 `PJ` debe ser igual a `PG + PE + PP`. Si el origen incluye `DIF`, se calcula con `GF - GC`. Podés pegar una tabla completa o solo las filas que quieras actualizar.
 
-La portada lee la temporada 2027 y se actualiza cada minuto mientras la pestaña está visible o al volver a abrirla. La tarjeta prioriza un partido en vivo de Racing y luego el primer partido programado desde la hora actual. Cuando todavía no hay uno, muestra la pretemporada. Los cambios de datos se publican sin volver a desplegar la app.
+La portada lee la temporada 2027. Con la pestaña visible, el próximo partido se actualiza cada minuto y el calendario y las posiciones cada cinco. La tarjeta prioriza un partido en vivo de Racing y luego el primer partido con horario confirmado desde la hora actual. Los cambios de datos se publican sin volver a desplegar la app.
+
+## Cómo administrar comercios y beneficios
+
+1. Abrí **Administración → Comercios**. Completá el nombre, el rubro y el beneficio. El campo **Beneficio destacado** aparece en la tarjeta, por ejemplo **15% con el carnet**.
+2. En **Dirección y contacto**, cargá la dirección y los canales que correspondan. Con la dirección se genera un enlace de mapa. Podés reemplazarlo por el enlace de Google Maps del local.
+3. Cargá el logo o la foto desde el celular o la PC en JPG, PNG o WebP. La app reduce el archivo antes de subirlo a Storage. Revisá el resultado en **Vista previa**.
+4. Cargá las condiciones y el último día de vigencia si corresponde. Marcá **Publicar en Beneficios** o guardalo inactivo. El listado permite editar, activar o desactivar en un toque y confirmar el borrado de la ficha.
+
+La migración copia las fichas anteriores con su localidad, condiciones históricas y estado. Los beneficios públicos muestran los comercios activos y vigentes. La comisión administra los registros y el bucket con las dos cuentas autorizadas.
+
+## Instalar la web en el celular
+
+En la portada, tocá **Instalar la app de la filial**. En iPhone usá **Compartir → Agregar a pantalla de inicio** desde Safari. En Android, usá **Instalar app** desde Chrome. El fixture y los beneficios se actualizan cuando hay conexión. La pantalla sin conexión se guarda en el dispositivo y la consulta de socios sigue siendo en línea.
+
+## Servicios y límites de uso
+
+- **Supabase.** Aloja Postgres, Auth y Storage. El plan Free incluye 500 MB de base de datos, 1 GB de archivos y cuotas de transferencia. Consultá el uso en el proyecto. [Planes de Supabase](https://supabase.com/pricing)
+- **Vercel.** Hospeda Next.js y las rutas API. En Hobby se aplican límites de ejecución, ancho de banda y despliegues. [Plan Hobby](https://vercel.com/docs/plans/hobby)
+- **Avisos por correo.** El envío sigue siendo opcional y usa Resend si se configuran la clave y el remitente. El plan gratuito limita los envíos a 100 por día y 3.000 por mes. La web y WhatsApp siguen disponibles para compartir avisos. [Cuotas de Resend](https://resend.com/docs/knowledge-base/account-quotas-and-limits)
+- **Datos deportivos, imágenes y enlaces.** El fixture lee Supabase y los escudos se sirven desde su bucket público. El importador consulta ESPN bajo demanda. Las noticias consultan el sitio del club y usan caché. Los enlaces a WhatsApp, Instagram y Maps se abren directamente.
 
 ## Importar equipos y escudos desde ESPN
 

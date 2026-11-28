@@ -212,6 +212,25 @@
 .tablaContenedor .filaRacing th { font-weight: 800; }
 .filaRacing td:first-child { box-shadow: inset 4px 0 #4a9fc9; }
 
+.cargando { display:grid; gap:.55rem; margin:.25rem 0; }
+.cargandoFila { min-height:4.1rem; background:#c9e4f5; }
+.cargandoGrande { min-height:13rem; background:#d7edf9; }
+.cargandoFila::after,.cargandoGrande::after { background:linear-gradient(90deg,transparent,#fff9,transparent); }
+.jornada { margin:1rem 0; }
+.jornada h3 { margin:0 0 .45rem; color:#153c5d; font-size:1rem; font-weight:800; }
+.tramo { width:fit-content; padding:.1rem .35rem; border-radius:6px; background:#bce4fb; color:#123653; font-weight:750; }
+.llaves { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr)); gap:.75rem; }
+.llave { min-width:0; padding:.65rem; border:1px solid #b4d1e6; border-radius:14px; background:#ebf7fd; }
+.llave > header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:.4rem; padding:.2rem .25rem .6rem; }
+.llave h4 { color:#103654; font-weight:800; }
+.llave > header span { padding:.25rem .45rem; border-radius:6px; background:#143d5f; color:#fff; font-size:.75rem; font-weight:750; }
+.llave .filaPartido { grid-template-columns:minmax(0,1fr); gap:.5rem; }
+.llave .datosFecha { display:flex; flex-wrap:wrap; align-items:center; gap:.4rem; }
+@media(max-width:600px){
+  .filaPartido { grid-template-columns:minmax(0,1fr); }
+  .datosFecha { display:flex; flex-wrap:wrap; align-items:center; gap:.4rem; }
+}
+
 .mensaje { padding: .85rem 0; color: var(--texto-suave); }
 .error { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem .8rem; padding: .6rem .75rem; margin-bottom: .7rem; border-radius: 9px; background: #ffefcf; color: #5c3b15; font-size: .85rem; }
 .destacado .mensaje { color: #cfe6f5; }

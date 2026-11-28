@@ -27,7 +27,7 @@ function clave(nombre: string) {
   return base;
 }
 
-function separarLinea(linea: string, separador: string, fila: number) {
+export function separarLinea(linea: string, separador: string, fila: number) {
   const partes = [];
   let texto = '';
   let entreComillas = false;
@@ -99,6 +99,17 @@ export function enteroFixture(valor: unknown, minimo: number, etiqueta: string) 
   return numero;
 }
 
+export function resolverEquipoFixture(nombre: string, equipos: EquipoPosicion[], numero: number) {
+  const buscado = normalizarFixture(nombre);
+  if (!buscado) throw new Error('Fila ' + numero + ': falta el nombre del equipo.');
+  const exactos = equipos.filter((equipo) => normalizarFixture(equipo.nombre) === buscado);
+  const coincidencias = exactos.length ? exactos : equipos.filter((equipo) =>
+    normalizarFixture(equipo.nombre_corto) === buscado || normalizarFixture(equipo.sigla) === buscado);
+  if (!coincidencias.length) throw new Error('Fila ' + numero + ': «' + nombre + '» no está en el catálogo de equipos.');
+  if (coincidencias.length > 1) throw new Error('Fila ' + numero + ': «' + nombre + '» coincide con varios equipos. Usá el nombre completo.');
+  return coincidencias[0];
+}
+
 export function parsearPosiciones(texto: string, equipos: EquipoPosicion[]): PosicionPegada[] {
   const filas = leerFilas(texto);
   if (!filas.length) throw new Error('Pegá al menos una fila de posiciones.');
@@ -106,14 +117,7 @@ export function parsearPosiciones(texto: string, equipos: EquipoPosicion[]): Pos
 
   return filas.map(({ numero, campos }) => {
     const nombre = typeof campos.equipo === 'string' ? campos.equipo.trim() : '';
-    const buscado = normalizarFixture(nombre);
-    if (!buscado) throw new Error(`Fila ${numero}: falta el nombre del equipo.`);
-    const exactos = equipos.filter((equipo) => normalizarFixture(equipo.nombre) === buscado);
-    const coincidencias = exactos.length ? exactos : equipos.filter((equipo) =>
-      normalizarFixture(equipo.nombre_corto) === buscado || normalizarFixture(equipo.sigla) === buscado);
-    if (!coincidencias.length) throw new Error(`Fila ${numero}: «${nombre}» no está en el catálogo de equipos.`);
-    if (coincidencias.length > 1) throw new Error(`Fila ${numero}: «${nombre}» coincide con varios equipos. Usá el nombre completo.`);
-    const equipo = coincidencias[0];
+    const equipo = resolverEquipoFixture(nombre, equipos, numero);
     if (usados.has(equipo.id)) throw new Error(`Fila ${numero}: ${equipo.nombre} aparece más de una vez.`);
     usados.add(equipo.id);
 

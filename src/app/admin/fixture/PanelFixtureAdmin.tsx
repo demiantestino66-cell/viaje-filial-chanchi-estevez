@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useState, type FormEvent } from 'react';
 import {
   cambiarCompetenciaActiva, crearCompetencia, leerCompetenciasAdmin, leerEquiposAdmin,
@@ -64,8 +65,7 @@ function TorneosAdmin({ competencias, actualizar }: {
   </div>;
 }
 
-export function PanelFixtureAdmin() {
-  const [seccion, setSeccion] = useState<(typeof secciones)[number]>('Torneos');
+export function PanelFixtureAdmin({ seccion }: { seccion: (typeof secciones)[number] }) {
   const [competencias, setCompetencias] = useState<CompetenciaAdmin[]>();
   const [equipos, setEquipos] = useState<EquipoAdmin[]>();
   const [error, setError] = useState('');
@@ -93,12 +93,13 @@ export function PanelFixtureAdmin() {
     <p role="alert">{error}</p>
     <button type="button" onClick={() => { setError(''); setIntento(intento + 1); }}>Reintentar</button>
   </div>;
-  if (!competencias || !equipos) return <p role="status">Cargando torneos y equipos…</p>;
+  if (!competencias || !equipos) return <div role="status" aria-label="Cargando torneos y equipos"><div className="club-skeleton h-36" /></div>;
 
   return <>
-    <nav className="mb-5 flex flex-wrap gap-2" aria-label="Secciones del fixture">
-      {secciones.map((opcion) => <button key={opcion} type="button" aria-pressed={opcion === seccion} onClick={() => setSeccion(opcion)}
-        className={`rounded-lg border border-sky-400/40 px-3 no-underline! ${opcion === seccion ? 'bg-sky-300 text-slate-950!' : 'bg-slate-900'}`}>{opcion}</button>)}
+    <nav className="admin-nav fixture-admin-nav" aria-label="Secciones del fixture">
+      {secciones.map((opcion) => <Link key={opcion} scroll={false}
+        href={opcion === 'Torneos' ? '/admin/fixture' : '/admin/fixture?seccion=' + opcion.toLowerCase()}
+        aria-current={opcion === seccion ? 'page' : undefined}>{opcion}</Link>)}
     </nav>
     {seccion === 'Torneos' && <TorneosAdmin competencias={competencias} actualizar={actualizar} />}
     {seccion !== 'Torneos' && !competencias.length && <p>Creá una competencia desde Torneos para empezar.</p>}

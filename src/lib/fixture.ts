@@ -1,11 +1,9 @@
 import { supabase } from '@/lib/supabase';
+import { ESTADOS_PARTIDO, TRAMOS_PARTIDO, ZONA_HORARIA_FIXTURE, fechaArgentinaParaInput, type TramoPartido } from './partidos-datos';
 
 export const TEMPORADA_FIXTURE = 2027;
 export const PAGINA_FIXTURE = 12;
-export const ZONA_HORARIA_FIXTURE = 'America/Argentina/Buenos_Aires';
-export const ESTADOS_PARTIDO = {
-  programado: 'Programado', en_vivo: 'En vivo', finalizado: 'Finalizado', postergado: 'Postergado',
-} as const;
+export { ESTADOS_PARTIDO, TRAMOS_PARTIDO, ZONA_HORARIA_FIXTURE };
 
 export type EquipoFixture = {
   nombre: string;
@@ -15,12 +13,15 @@ export type EquipoFixture = {
   es_racing: boolean;
 };
 
-export type CompetenciaFixture = { id: string; nombre: string };
+export type CompetenciaFixture = { id: string; nombre: string; tipo: 'liga' | 'copa' };
 export type FiltroFixture = 'todos' | 'proximos' | 'jugados';
 export type PartidoFixture = {
   id: string;
   instancia: string;
-  fecha_hora: string;
+  fecha_hora: string | null;
+  fecha_estimada: string | null;
+  llave: string | null;
+  tramo: TramoPartido | null;
   estado: keyof typeof ESTADOS_PARTIDO;
   local: EquipoFixture;
   visitante: EquipoFixture;
@@ -50,11 +51,11 @@ export type FilaPosicion = {
 };
 
 const camposEquipo = 'nombre,nombre_corto,sigla,escudo_url,es_racing';
-const camposPartido = `id,instancia,fecha_hora,estado,goles_local,goles_visitante,estadio,transmision,nota_filial,
+const camposPartido = `id,instancia,fecha_hora,fecha_estimada,llave,tramo,estado,goles_local,goles_visitante,estadio,transmision,nota_filial,
   local:equipos!partidos_local_id_fkey(${camposEquipo}),visitante:equipos!partidos_visitante_id_fkey(${camposEquipo})`;
 
 export async function leerCompetencias(signal: AbortSignal) {
-  const { data, error } = await supabase.from('competencias').select('id,nombre')
+  const { data, error } = await supabase.from('competencias').select('id,nombre,tipo')
     .eq('temporada', TEMPORADA_FIXTURE).eq('activa', true)
     .order('orden').order('nombre').abortSignal(signal)
     .overrideTypes<CompetenciaFixture[], { merge: false }>();
@@ -91,15 +92,31 @@ export async function leerProximoPartido(signal: AbortSignal) {
 
 export async function leerPartidos(competencia: string, filtro: FiltroFixture, pagina: number, signal: AbortSignal) {
   const consulta = supabase.from('partidos').select(camposPartido).eq('competencia_id', competencia);
-  if (filtro === 'proximos') consulta.eq('estado', 'programado').gte('fecha_hora', new Date().toISOString());
+  if (filtro === 'proximos') {
+    const ahora = new Date().toISOString();
+    const hoy = fechaArgentinaParaInput(ahora).slice(0, 10);
+    consulta.eq('estado', 'programado').or('fecha_hora.gte.' + ahora
+      + ',and(fecha_hora.is.null,or(fecha_estimada.is.null,fecha_estimada.gte.' + hoy + '))');
+  }
   if (filtro === 'jugados') consulta.eq('estado', 'finalizado');
 
   const inicio = pagina * PAGINA_FIXTURE;
-  const { data, error } = await consulta.order('fecha_hora', { ascending: filtro !== 'jugados' }).order('id')
+  const orden = { ascending: filtro !== 'jugados', nullsFirst: false };
+  const { data, error } = await consulta.order('dia_fixture', orden).order('fecha_hora', orden)
+    .order('orden_instancia', { nullsFirst: false }).order('instancia').order('id')
     .range(inicio, inicio + PAGINA_FIXTURE).abortSignal(signal)
     .overrideTypes<PartidoFixture[], { merge: false }>();
   if (error) throw error;
   return { partidos: data.slice(0, PAGINA_FIXTURE), hayMas: data.length > PAGINA_FIXTURE };
+}
+
+export async function leerCruces(competencia: string, signal: AbortSignal) {
+  const { data, error } = await supabase.from('partidos').select(camposPartido).eq('competencia_id', competencia)
+    .not('llave', 'is', null).order('fecha_hora', { nullsFirst: false }).order('fecha_estimada', { nullsFirst: false })
+    .order('instancia').order('id').abortSignal(signal)
+    .overrideTypes<PartidoFixture[], { merge: false }>();
+  if (error) throw error;
+  return data;
 }
 
 export async function leerPosiciones(competencia: string, signal: AbortSignal) {

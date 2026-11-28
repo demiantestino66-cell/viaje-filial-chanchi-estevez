@@ -83,7 +83,7 @@ function PosicionesDeCompetencia({ competencia, equipos }: { competencia: string
       <p role="alert">No pudimos leer las zonas y posiciones actuales.</p>
       <button type="button" onClick={() => setRevision(revision + 1)}>Reintentar</button>
     </div>}
-    {!actuales && !errorLectura && <p role="status">Cargando zonas y posiciones…</p>}
+    {!actuales && !errorLectura && <div role="status" aria-label="Cargando zonas y posiciones"><div className="club-skeleton h-20" /></div>}
     <form onSubmit={previsualizar} className="mt-4">
       <fieldset disabled={guardando}>
         <label className="grid max-w-96 gap-1">Zona
