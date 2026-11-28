@@ -6,6 +6,7 @@ import { buscarSocioPorDni, type SocioPortal } from '@/lib/socios';
 import CarnetSocio from '@/components/CarnetSocio';
 import Fixture from '@/components/Fixture';
 import Racing from '@/components/Racing';
+import Novedades from '@/components/Novedades';
 import Beneficios from '@/components/Beneficios';
 import SocioSkeleton from '@/components/SocioSkeleton';
 import { InstalarFilial } from '@/components/InstalarFilial';
@@ -453,8 +454,9 @@ export default function HomePage() {
           )}
         </section>
 
+        <div id="actualidad"><Novedades /></div>
         <Fixture />
-        <Racing />
+        <Racing id="noticias-racing" />
         <section className="club-panel"><p className="club-kicker">Desde Trelew al Cilindro</p><h2>Ayuda para el socio viajero</h2><details><summary>¿Dónde consulto mis cuotas?</summary><p>En Mi cuenta ves tu cuota de la filial. Para consultar tu cuenta de Racing Club de Avellaneda ingresá a <a href="https://pass.racingclub.com.ar/">RacingPass</a> con tus credenciales.</p></details><details><summary>¿Cómo confirmo entradas, sector y punto de encuentro?</summary><p>Consultá al presidente antes de reservar. La disponibilidad visitante depende del partido y del cupo confirmado.</p><a href={`https://wa.me/${WHATSAPP_FILIAL}`}>Consultar por WhatsApp</a></details><details><summary>Quiero viajar por mi cuenta</summary><p>Buscá Trelew como origen y la ciudad del partido como destino. Confirmá la sede y la fecha antes de comprar.</p><div className="club-actions"><a href="https://www.aerolineas.com.ar/">Buscar vuelos</a><a href="https://www.plataforma10.com.ar/">Buscar colectivos</a></div></details></section>
         <Beneficios />
 

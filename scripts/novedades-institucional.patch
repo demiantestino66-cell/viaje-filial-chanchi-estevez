@@ -1,0 +1,8 @@
+--- a/index.html
++++ b/index.html
+@@ -119,4 +119,5 @@
+ <section class="noticias-rc" id="noticias" aria-labelledby="noticias-h2">
++  <script defer src="https://viaje-filial-chanchi-estevez.vercel.app/novedades-filial.js"></script>
+   <div class="noticias-in">
+     <div class="noticias-visual" aria-hidden="true">
+       <img src="assets/marca/escudo-racing-oficial.svg" alt="" width="56" height="74" loading="lazy">

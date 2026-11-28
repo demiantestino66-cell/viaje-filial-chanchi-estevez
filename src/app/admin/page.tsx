@@ -1,6 +1,7 @@
 'use client';
 import CampoLocalidad from '@/components/CampoLocalidad';
 import Presidencia from '@/components/Presidencia';
+import ProgramarNovedades from '@/components/ProgramarNovedades';
 import { AdminNav } from '@/components/AdminNav';
 import { AvisoBajaSocio, EliminarSocio, type ResultadoBajaSocio } from '@/components/EliminarSocio';
 
@@ -330,6 +331,7 @@ export default function AdminSociosPage() {
 
         <AdminNav activa="padron" />
         <div id="caja" className="scroll-mt-24"><Presidencia /></div>
+        <ProgramarNovedades />
         <section id="padron" aria-label="Métricas del padrón" className="mb-6 grid scroll-mt-24 grid-cols-1 gap-3 sm:grid-cols-3">
           <article className="group relative overflow-hidden rounded-2xl border border-sky-300/15 bg-gradient-to-br from-sky-400/[0.12] to-white/[0.035] p-5 shadow-xl shadow-black/10 backdrop-blur-md transition duration-300 hover:-translate-y-0.5 hover:border-sky-300/30">
             <div className="absolute -right-7 -top-8 h-28 w-28 rounded-full bg-sky-400/10 blur-2xl transition group-hover:bg-sky-300/20" />
