@@ -2,6 +2,7 @@
 import CampoLocalidad from '@/components/CampoLocalidad';
 import Presidencia from '@/components/Presidencia';
 import { AdminNav } from '@/components/AdminNav';
+import { AvisoBajaSocio, EliminarSocio, type ResultadoBajaSocio } from '@/components/EliminarSocio';
 
 import { useDeferredValue, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -33,6 +34,7 @@ export default function AdminSociosPage() {
   const [loading, setLoading] = useState(true);
   const [authenticated, setAuthenticated] = useState(false);
   const [socios, setSocios] = useState<SocioAdmin[]>([]);
+  const [avisoBaja, setAvisoBaja] = useState<ResultadoBajaSocio | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [filtroSocios, setFiltroSocios] = useState('');
   const filtroDiferido = useDeferredValue(normalizarBusqueda(filtroSocios.trim()));
@@ -74,6 +76,13 @@ export default function AdminSociosPage() {
         }
 
         setAuthenticated(true);
+        const url = new URL(window.location.href);
+        const baja = url.searchParams.get('baja');
+        if (baja === 'eliminado' || baja === 'foto-pendiente') {
+          setAvisoBaja(baja);
+          url.searchParams.delete('baja');
+          window.history.replaceState(null, '', url);
+        }
         await fetchSocios();
       } catch (error) {
         setErrorMsg(error instanceof Error ? error.message : 'No se pudo verificar el acceso.');
@@ -106,6 +115,11 @@ export default function AdminSociosPage() {
     } finally {
       setLoading(false);
     }
+  }
+
+  function registrarBaja(id: string, resultado: ResultadoBajaSocio) {
+    setSocios((padron) => padron.filter((socio) => socio.id !== id));
+    setAvisoBaja(resultado);
   }
 
   const handleFotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -496,12 +510,15 @@ export default function AdminSociosPage() {
                         {estado}
                       </span>
                     </div>
-                    <Link
-                      href={`/admin/${socio.id}`}
-                      className="inline-flex min-h-9 items-center rounded-xl border border-sky-300/15 bg-sky-300/[0.08] px-3 py-2 text-xs font-bold uppercase text-sky-200 transition-all duration-300 hover:bg-sky-300/15 hover:text-white"
-                    >
-                      Gestionar →
-                    </Link>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Link
+                        href={`/admin/${socio.id}`}
+                        className="inline-flex min-h-11 items-center rounded-xl border border-sky-300/15 bg-sky-300/[0.08] px-3 py-2 text-xs font-bold uppercase text-sky-200 transition-all duration-300 hover:bg-sky-300/15 hover:text-white"
+                      >
+                        Gestionar →
+                      </Link>
+                      <EliminarSocio id={socio.id} onEliminado={registrarBaja} />
+                    </div>
                   </div>
                 </article>
               );
@@ -568,12 +585,15 @@ export default function AdminSociosPage() {
                         </span>
                       </td>
                       <td className="whitespace-nowrap px-5 py-4 text-right">
-                        <Link
-                          href={`/admin/${socio.id}`}
-                          className="inline-flex rounded-xl border border-sky-300/15 bg-sky-300/[0.08] px-3 py-2 text-xs font-bold uppercase text-sky-200 transition-all duration-300 hover:border-sky-200/40 hover:bg-sky-300/15 hover:text-white"
-                        >
-                          Gestionar →
-                        </Link>
+                        <div className="flex flex-wrap items-center justify-end gap-2">
+                          <Link
+                            href={`/admin/${socio.id}`}
+                            className="inline-flex min-h-11 items-center rounded-xl border border-sky-300/15 bg-sky-300/[0.08] px-3 py-2 text-xs font-bold uppercase text-sky-200 transition-all duration-300 hover:border-sky-200/40 hover:bg-sky-300/15 hover:text-white"
+                          >
+                            Gestionar →
+                          </Link>
+                          <EliminarSocio id={socio.id} onEliminado={registrarBaja} />
+                        </div>
                       </td>
                     </tr>
                   );
@@ -589,6 +609,8 @@ export default function AdminSociosPage() {
             </table>
           </div>
         </section>
+
+        {avisoBaja && <AvisoBajaSocio resultado={avisoBaja} onCerrar={() => setAvisoBaja(null)} />}
 
         {/* MODAL DE ALTA MANUAL DE SOCIO */}
         {modalAbierto && (

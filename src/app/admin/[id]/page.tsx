@@ -1,9 +1,11 @@
 'use client';
 
 import { useEffect, useState, use } from 'react';
+import { useRouter } from 'next/navigation';
 import { esComision } from '@/lib/comision.mjs';
 import { supabase } from '@/lib/supabase';
 import CarnetSocio from '@/components/CarnetSocio';
+import { EliminarSocio } from '@/components/EliminarSocio';
 import Link from 'next/link';
 
 type SocioDetalle = {
@@ -26,6 +28,7 @@ type SocioDetalle = {
 
 export default function DetalleSocioAdmin({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
+  const router = useRouter();
 
   const [socio, setSocio] = useState<SocioDetalle | null>(null);
   const [loading, setLoading] = useState(true);
@@ -169,7 +172,8 @@ export default function DetalleSocioAdmin({ params }: { params: Promise<{ id: st
           <Link href="/admin" className="inline-flex items-center gap-2 self-start rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2.5 text-sm font-semibold text-slate-300 transition-all duration-300 hover:border-sky-300/20 hover:bg-white/[0.07] hover:text-sky-200">
             ← Volver al Listado
           </Link>
-
+          <EliminarSocio id={socio.id} disabled={saving}
+            onEliminado={(_, resultado) => router.replace('/admin?baja=' + resultado + '#padron')} />
         </div>
 
         {mensaje && (
