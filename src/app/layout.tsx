@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import AnaliticaPublica from "@/components/AnaliticaPublica";
 import "./globals.css";
 import "./filial.css";
 
@@ -10,6 +11,7 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
+  referrer: "strict-origin",
   title: "Filial Trelew Chanchi Estévez",
   description: "Fixture de Racing Club, comercios adheridos y portal de socios de la Filial Chanchi Estévez en Trelew, Chubut.",
   applicationName: "Filial Trelew",
@@ -30,6 +32,7 @@ export default function RootLayout({
     <html lang="es-AR">
       <body className="filial-inter">
         {children}
+        <AnaliticaPublica />
       </body>
     </html>
   );
