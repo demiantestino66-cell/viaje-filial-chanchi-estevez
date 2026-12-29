@@ -195,6 +195,7 @@ export default function LoginPage() {
         {modo === 'socio' && (
           <div>
             <a className="block mb-4 text-center text-sky-300 underline" href="/mi-cuenta">Ingresar o crear mi cuenta de socio</a>
+            <Link className="block mb-4 text-center text-sky-300 underline" href="/recuperar-clave">Olvidé mi contraseña</Link>
             {!socioEncontrado ? (
               <form onSubmit={handleBuscarSocio} className="space-y-4">
                 <div>
@@ -329,6 +330,7 @@ export default function LoginPage() {
             >
               {loadingAdmin ? 'Ingresando...' : 'Acceder al Panel'}
             </button>
+            <Link className="block text-center text-sky-300 underline" href="/recuperar-clave">Olvidé mi contraseña</Link>
           </form>
         )}
 

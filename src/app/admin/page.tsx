@@ -317,6 +317,8 @@ export default function AdminSociosPage() {
               <span aria-hidden="true">↧</span> Exportar a Excel
             </button>
 
+            <a href="/cambiar-clave" className="inline-flex min-h-11 items-center rounded-xl border border-sky-300/40 px-4 text-sm font-bold text-sky-200">Cambiar contraseña</a>
+
             <button
               onClick={async () => {
                 const { error } = await supabase.auth.signOut({ scope: 'local' });

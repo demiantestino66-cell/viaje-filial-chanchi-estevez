@@ -59,7 +59,10 @@ function Cuenta({usuario, comision}: {usuario:string|null; comision:boolean}) {
     <p>La sesión queda iniciada en este dispositivo. Si lo compartís, cerrá sesión al terminar.</p>
     <label>Correo electrónico<input required type="email" name="email" autoComplete="username"/></label>
     <label>Contraseña<input required type="password" name="password" minLength={alta?8:1} autoComplete={alta?'new-password':'current-password'}/></label>
-    <button disabled={ocupado}>{alta?'Crear cuenta':'Ingresar'}</button></form><button onClick={()=>{setAlta(!alta);setMensaje('');}}>{alta?'Ya tengo cuenta':'Crear mi usuario'}</button></>:<>
+    <button disabled={ocupado}>{alta?'Crear cuenta':'Ingresar'}</button></form>
+    {!alta && <Link className="block mb-4 underline" href="/recuperar-clave">Olvidé mi contraseña</Link>}
+    <button onClick={()=>{setAlta(!alta);setMensaje('');}}>{alta?'Ya tengo cuenta':'Crear mi usuario'}</button></>:<>
+    <Link href="/cambiar-clave">Cambiar contraseña</Link>
     {ficha===undefined?<button onClick={()=>actualizar(v=>v+1)}>Actualizar mi ficha</button>:ficha===null?<><Link href="/registro-socio">Completar mi solicitud de alta →</Link><details><summary>Ya figuro en el padrón</summary><form className="club-form" onSubmit={enviar}><label>DNI<input name="dni" required pattern="[0-9]{7,8}" inputMode="numeric"/></label><label>Código privado de la comisión<input type="password" name="codigo" required/></label><button disabled={ocupado}>Vincular mi ficha</button></form></details></>:ficha.estado==='aprobado'?<><h2>{ficha.nombre} {ficha.apellido}</h2><p>Cuota de la filial · {ficha.cuota_al_dia==='si'?'Al día':'Pendiente'}</p><CarnetSocio socio={ficha} allowPrint={ficha.cuota_al_dia==='si'}/><Link href="/beneficios">Ver convenios</Link><h2>Avisos de presidencia</h2>{avisos.map(a=><p key={a.periodo}><strong>{a.periodo.slice(0,7)}</strong> · {a.mensaje}</p>)}</>:<p>Estado de tu ficha · {ficha.estado==='pendiente'?'Pendiente de aprobación por la comisión':'Baja o solicitud rechazada. Consultá con la comisión.'}</p>}
     <div className="club-actions"><button onClick={async()=>{const {error}=await supabase.auth.signOut({scope:'local'});if(error)setMensaje('No se pudo cerrar la sesión.');}}>Cerrar sesión</button></div></>}
     <p role="status">{mensaje}</p></section></main>;
