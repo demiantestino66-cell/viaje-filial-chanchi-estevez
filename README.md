@@ -96,7 +96,9 @@ Pos,Equipo,Pts,PJ,PG,PE,PP,GF,GC
 
 `PJ` debe ser igual a `PG + PE + PP`. Si el origen incluye `DIF`, se calcula con `GF - GC`. Podés pegar una tabla completa o solo las filas que quieras actualizar.
 
-La portada lee la temporada 2027. Con la pestaña visible, el próximo partido se actualiza cada minuto y el calendario y las posiciones cada cinco. La tarjeta prioriza un partido en vivo de Racing y luego el primer partido con horario confirmado desde la hora actual. Los cambios de datos se publican sin volver a desplegar la app.
+La portada lee la temporada 2027. Con la pestaña visible, el próximo partido se actualiza cada minuto y el calendario y las posiciones cada cinco. La tarjeta prioriza un partido en vivo de Racing y luego el primer partido programado por día, incluso con fecha estimada. Los marcadores y las posiciones se actualizan desde la comisión. ESPN solo aporta equipos y escudos.
+
+La vista **Sorteo original** usa [el calendario de la Liga](https://www.ligaprofesional.ar/notas/primera/2026/12/22/se-conocio-el-fixture-2027/) guardado en `src/lib/sorteo-2027.json` y [el cruce de Racing por Copa Argentina](https://www.tycsports.com/copa-argentina/sorteo-copa-argentina-2027-formato-horario-y-donde-ver-en-vivo-id775477.html). Cada jornada contiene el domingo de referencia seguido de los 15 cruces local-visitante. Esta vista está disponible aunque Supabase no responda. No incluye resultados ni reprogramaciones.
 
 ## Cómo administrar comercios y beneficios
 

@@ -80,8 +80,9 @@ export async function leerProximoPartido(signal: AbortSignal) {
     partidosDeRacing().eq('estado', 'en_vivo').lte('fecha_hora', ahora)
       .order('fecha_hora', { ascending: false }).order('id').limit(1)
       .overrideTypes<ProximoPartidoFixture[], { merge: false }>(),
-    partidosDeRacing().eq('estado', 'programado').gte('fecha_hora', ahora)
-      .order('fecha_hora').order('id').limit(1)
+    partidosDeRacing().eq('estado', 'programado').or('fecha_hora.gte.' + ahora
+      + ',and(fecha_hora.is.null,fecha_estimada.gte.' + fechaArgentinaParaInput(ahora).slice(0, 10) + ')')
+      .order('dia_fixture').order('fecha_hora', { nullsFirst: false }).order('id').limit(1)
       .overrideTypes<ProximoPartidoFixture[], { merge: false }>(),
   ]);
   if (enVivo.error) throw enVivo.error;
@@ -90,8 +91,14 @@ export async function leerProximoPartido(signal: AbortSignal) {
   return programado.data[0] ?? null;
 }
 
-export async function leerPartidos(competencia: string, filtro: FiltroFixture, pagina: number, signal: AbortSignal) {
+export async function leerPartidos(competencia: string, filtro: FiltroFixture, pagina: number, signal: AbortSignal, soloRacing = false) {
   const consulta = supabase.from('partidos').select(camposPartido).eq('competencia_id', competencia);
+  if (soloRacing) {
+    const { data, error } = await supabase.from('equipos').select('id').eq('es_racing', true).abortSignal(signal).maybeSingle();
+    if (error) throw error;
+    if (!data) return { partidos: [], hayMas: false };
+    consulta.or(`local_id.eq.${data.id},visitante_id.eq.${data.id}`);
+  }
   if (filtro === 'proximos') {
     const ahora = new Date().toISOString();
     const hoy = fechaArgentinaParaInput(ahora).slice(0, 10);
