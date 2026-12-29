@@ -1,6 +1,9 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useSesion } from '@/lib/use-sesion';
+import { esComision } from '@/lib/comision.mjs';
 import Link from 'next/link';
 import { buscarSocioPorDni, type SocioPortal } from '@/lib/socios';
 import CarnetSocio from '@/components/CarnetSocio';
@@ -42,6 +45,11 @@ const glassCard =
   'rounded-3xl border border-sky-400/25 bg-slate-900/65 shadow-[0_0_35px_rgba(14,165,233,0.12)] backdrop-blur-xl';
 
 export default function HomePage() {
+  const router = useRouter();
+  const usuario = useSesion();
+  const comision = esComision(usuario);
+  const destino = comision ? '/admin' : '/mi-cuenta';
+  const acceso = usuario ? (comision ? 'Mi panel' : 'Mi cuenta') : null;
   const [currentAudioIndex, setCurrentAudioIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const [audioError, setAudioError] = useState<string | null>(null);
@@ -132,6 +140,10 @@ export default function HomePage() {
   };
 
   const abrirModal = () => {
+    if (usuario) {
+      router.push(destino);
+      return;
+    }
     setModalClosing(false);
     setShowModal(true);
   };
@@ -242,7 +254,7 @@ export default function HomePage() {
               }}
               className="rounded-xl bg-sky-400 px-4 py-3 text-slate-950 transition hover:bg-sky-300"
             >
-              Socios y credenciales
+              {acceso ?? 'Socios y credenciales'}
             </button>
           </div>
         </nav>
@@ -288,7 +300,8 @@ export default function HomePage() {
             </h2>
             <p className="mb-5 mt-1 text-xs text-slate-300">Filial Trelew “Chanchi Estévez”</p>
 
-            <Link className="mb-4 block rounded-xl bg-sky-300 p-3 font-bold text-slate-950" href="/mi-cuenta">Ingresar o crear mi cuenta</Link>
+            <Link className="mb-2 block rounded-xl bg-sky-300 p-3 font-bold text-slate-950" href={destino}>{acceso ?? 'Ingresar o crear mi cuenta'}</Link>
+            <p className="mb-4 text-sm text-slate-300">Con tu cuenta mantenés la sesión iniciada. El DNI y el código sirven para una consulta puntual.</p>
             {!socioEncontrado ? (
               <div className="space-y-4">
                 <form
@@ -442,7 +455,7 @@ export default function HomePage() {
               onClick={abrirModal}
               className="portada-accion rounded-xl border border-sky-200/60 bg-slate-950/65 px-5 py-3 text-sm font-black uppercase tracking-wide text-sky-50 transition hover:border-sky-100"
             >
-              Portal de socios
+              {acceso ?? 'Portal de socios'}
             </button>
             <a href="/beneficios" className="portada-accion rounded-xl border border-sky-200/50 bg-slate-950/65 px-5 py-3 text-sm font-black uppercase tracking-wide text-sky-50 transition hover:border-sky-100">Beneficios</a>
           </div>
@@ -594,7 +607,7 @@ export default function HomePage() {
             onClick={abrirModal}
             className="mt-4 text-xs font-bold uppercase tracking-wider text-sky-300 transition hover:text-white"
           >
-            Portal de socios
+            {acceso ?? 'Portal de socios'}
           </button>
         </footer>
       </div>

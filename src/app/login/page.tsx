@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { esComision } from '@/lib/comision.mjs';
@@ -31,6 +31,12 @@ function describirErrorAuth(error: unknown) {
   };
 }
 
+function destinoPanel() {
+  const destino = new URLSearchParams(window.location.search).get('destino');
+  const paneles: Record<string, string> = { fixture: '/admin/fixture', posiciones: '/admin/fixture?seccion=posiciones', comercios: '/admin/comercios' };
+  return destino && Object.hasOwn(paneles, destino) ? paneles[destino] : '/admin';
+}
+
 export default function LoginPage() {
   const [modo, setModo] = useState<'socio' | 'admin'>('socio');
 
@@ -47,6 +53,17 @@ export default function LoginPage() {
   const [errorAdmin, setErrorAdmin] = useState<string | null>(null);
   const [loadingAdmin, setLoadingAdmin] = useState(false);
   const router = useRouter();
+  const [verificando, setVerificando] = useState(true);
+
+  useEffect(() => {
+    let vigente = true;
+    void supabase.auth.getUser().then(({ data }) => {
+      if (!vigente) return;
+      if (data.user) router.replace(esComision(data.user) ? destinoPanel() : '/mi-cuenta');
+      else setVerificando(false);
+    }).catch(() => { if (vigente) setVerificando(false); });
+    return () => { vigente = false; };
+  }, [router]);
 
   // Buscar socio por DNI
   const handleBuscarSocio = async (e: React.FormEvent) => {
@@ -119,15 +136,12 @@ export default function LoginPage() {
       }
 
       if (!esComision(data.user)) {
-        await supabase.auth.signOut();
+        await supabase.auth.signOut({ scope: 'local' });
         setErrorAdmin('Tu cuenta no tiene acceso a la comisión de la filial.');
         return;
       }
       console.info('[Supabase Auth] inicio de sesión exitoso');
-      router.refresh();
-      const destino = new URLSearchParams(window.location.search).get('destino');
-      const paneles: Record<string, string> = { fixture: '/admin/fixture', posiciones: '/admin/fixture?seccion=posiciones', comercios: '/admin/comercios' };
-      router.push(destino && Object.hasOwn(paneles, destino) ? paneles[destino] : '/admin');
+      router.replace(destinoPanel());
     } catch (error) {
       console.error('[Supabase Auth] error inesperado al iniciar sesión', describirErrorAuth(error));
       setErrorAdmin('No se pudo conectar con el servicio de autenticación. Intentá nuevamente.');
@@ -135,6 +149,8 @@ export default function LoginPage() {
       setLoadingAdmin(false);
     }
   };
+
+  if (verificando) return <main className="club-screen">Consultando sesión…</main>;
 
   return (
     <main className={`min-h-screen bg-slate-950 text-white flex flex-col items-center justify-center p-4 filial-oswald`}>
@@ -271,6 +287,7 @@ export default function LoginPage() {
         {/* MODO ADMIN: Login clásico */}
         {modo === 'admin' && (
           <form onSubmit={handleLoginAdmin} className="space-y-4">
+            <p className="text-sm text-slate-300">La sesión queda iniciada en este dispositivo. Si lo compartís, cerrá sesión al terminar.</p>
             <div>
               <label className="block text-xs text-sky-200 font-bold uppercase tracking-wider mb-1">
                 Correo Electrónico
