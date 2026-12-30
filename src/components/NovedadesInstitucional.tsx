@@ -15,5 +15,5 @@ export default function NovedadesInstitucional() {
     observer.observe(elemento);
     return () => observer.disconnect();
   },[]);
-  return <main ref={contenido} style={{display:'flow-root'}}><Novedades /></main>;
+  return <main ref={contenido} style={{display:'flow-root'}}><Novedades institucional /></main>;
 }

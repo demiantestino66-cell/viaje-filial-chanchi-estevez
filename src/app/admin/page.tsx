@@ -298,7 +298,7 @@ export default function AdminSociosPage() {
               Panel de Administración
             </h1>
             <p className="mt-1.5 text-sm text-slate-400">
-              Gestión centralizada del padrón de socios
+              Padrón de socios y gestión institucional
             </p>
           </div>
           

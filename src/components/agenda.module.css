@@ -1,0 +1,33 @@
+.editor { min-width:0; overflow-wrap:anywhere; }
+.editor form { scroll-margin-top:5rem; margin:1.5rem 0; }
+.editor fieldset {
+  min-width:0; display:grid; gap:1rem; padding:1rem 0; border:0;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+}
+.editor legend { font-size:1.12rem; font-weight:750; color:#97dbff; }
+.editor label { display:grid; min-width:0; gap:.4rem; font-size:.94rem; align-content:start; }
+.editor input,.editor textarea,.editor select { min-height:46px; width:100%; min-width:0; box-sizing:border-box; }
+.editor textarea { resize:vertical; border-radius:9px; background:#071929; padding:10px; border:1px solid #507087; color:white; font-size:16px; }
+.editor input[type=file]::file-selector-button { margin-right:.5rem; cursor:pointer; color:#a2e2ff; font-weight:700; }
+.ancho { grid-column:1/-1; }
+.adjunto { max-width:12rem; }
+.editor article { border-top:1px solid #33536c; padding:1.1rem 0; }
+.filtros { display:flex; flex-wrap:wrap; gap:.75rem; margin:2rem 0 1rem; align-items:center; justify-content:space-between; }
+.filtros select { width:auto; }
+.texto { white-space:pre-line; overflow-wrap:anywhere; line-height:1.55; }
+.tarjetas { display:grid; gap:1rem; grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr)); align-items:start; }
+.tarjetas article { min-width:0; padding:clamp(.9rem,3vw,1.35rem); background:#08192a; border:1px solid #365368; border-radius:16px; overflow-wrap:anywhere; }
+.tarjetas article:only-child { width:100%; max-width:38rem; justify-self:center; }
+.tarjetas article .fecha { font-weight:700; color:#b3eaff; }
+.tarjetas img,.tarjetas video { border-radius:10px; max-height:60vh; object-fit:contain; margin-top:10px; }
+.tarjetas img { max-height:540px; }
+.tarjetas video { max-height:450px; }
+@media(max-width:620px) {
+  .editor fieldset { grid-template-columns:minmax(0,1fr); }
+  .editor input[type=datetime-local] { appearance:none; }
+}
+.consulta { display:grid; justify-items:start; gap:.3rem; margin:1rem 0; }
+.consulta a { padding:.5rem .8rem; border:1px solid #44bd99; border-radius:12px; }
+.tarjetas .consulta a { color:#bdfae0; text-decoration:none; background:#0b4036; }
+.tarjetas .consulta a:hover { background:#145342; }
+.tarjetas .consulta small { color:#b7ccdc; font-weight:400; }
