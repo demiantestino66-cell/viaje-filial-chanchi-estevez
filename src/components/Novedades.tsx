@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 
 export type Novedad = {
-  id: string; titulo: string; archivo: string; desde: string; hasta: string; activa: boolean;
+  id: string; titulo: string; archivo: string; desde: string; hasta: string; activa: boolean; tema?: 'viajes'|'novedades';
 };
 export const medios = supabase.storage.from('novedades-filial');
 
@@ -17,7 +17,7 @@ export default function Novedades() {
     async function cargar() {
       const consulta = ++secuencia;
       const ahora = new Date().toISOString();
-      const { data } = await supabase.from('novedades_filial').select('id,titulo,archivo,desde,hasta,activa')
+      const { data } = await supabase.from('novedades_filial').select('id,titulo,archivo,desde,hasta,activa,tema')
         .eq('activa', true).lte('desde', ahora).gt('hasta', ahora).order('desde', { ascending: false }).order('titulo');
       if (vigente && consulta === secuencia && data) setNoticias(data);
     }
@@ -37,7 +37,7 @@ export default function Novedades() {
     <p className="club-kicker">Desde Trelew</p><h2>Novedades de la filial</h2>
     <div className="club-grid">{noticias.map(n => {
       const url = n.archivo.startsWith('campania-') ? '/novedades/' + n.archivo : medios.getPublicUrl(n.archivo).data.publicUrl;
-      return <article key={n.id}><h3>{n.titulo}</h3>{n.archivo.endsWith('.mp4')
+      return <article key={n.id}>{n.tema==='viajes' && <small>Viaje de la filial</small>}<h3>{n.titulo}</h3>{n.archivo.endsWith('.mp4')
         ? <video controls playsInline preload="none" src={url} aria-label={n.titulo} style={{width:'100%'}} />
         : <a href={url} target="_blank" rel="noreferrer" aria-label={'Ampliar ' + n.titulo}>
           <Image unoptimized src={url} width={720} height={960} style={{width:'100%',height:'auto'}} alt={n.titulo} />

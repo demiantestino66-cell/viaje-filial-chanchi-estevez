@@ -1,4 +1,5 @@
 'use client';
+import Notificaciones from '@/components/Notificaciones';
 import Link from 'next/link';
 import { useEffect, useState, type FormEvent } from 'react';
 import { supabase } from '@/lib/supabase';
@@ -94,7 +95,7 @@ function Cuenta({usuario, comision}: {usuario:string|null; comision:boolean}) {
         <p>Solo si todavía no tenés ficha. La comisión revisará tu solicitud.</p>
         <Link href="/registro-socio">Completar mi solicitud de alta →</Link>
       </div>
-    </div> :ficha.estado==='aprobado'?<><h2>{ficha.nombre} {ficha.apellido}</h2><p>Cuota de la filial · {ficha.cuota_al_dia==='si'?'Al día':'Pendiente'}</p><CarnetSocio socio={ficha} allowPrint={ficha.cuota_al_dia==='si'}/><Link href="/beneficios">Ver convenios</Link><h2>Avisos de presidencia</h2>{avisos.map(a=><p key={a.periodo}><strong>{a.periodo.slice(0,7)}</strong> · {a.mensaje}</p>)}</>:<p>Estado de tu ficha · {ficha.estado==='pendiente'?'Pendiente de aprobación por la comisión':'Baja o solicitud rechazada. Consultá con la comisión.'}</p>}
+    </div> :ficha.estado==='aprobado'?<><h2>{ficha.nombre} {ficha.apellido}</h2><p>Cuota de la filial · {ficha.cuota_al_dia==='si'?'Al día':'Pendiente'}</p><CarnetSocio socio={ficha} allowPrint={ficha.cuota_al_dia==='si'}/><Link href="/beneficios">Ver convenios</Link><Notificaciones/><h2>Avisos de presidencia</h2>{avisos.map(a=><p key={a.periodo}><strong>{a.periodo.slice(0,7)}</strong> · {a.mensaje}</p>)}</>:<p>Estado de tu ficha · {ficha.estado==='pendiente'?'Pendiente de aprobación por la comisión':'Baja o solicitud rechazada. Consultá con la comisión.'}</p>}
     <div className="club-actions"><Link href="/cambiar-clave">Cambiar contraseña</Link><button onClick={async()=>{const {error}=await supabase.auth.signOut({scope:'local'});if(error)setMensaje('No se pudo cerrar la sesión.');}}>Cerrar sesión</button></div></>}
     {mensaje && <p role="alert" className="club-warn">{mensaje}</p>}
     <ConsultaFilial motivo={!usuario ? 'acceso' : ficha?.estado === 'pendiente' ? 'alta' : 'ficha'} />

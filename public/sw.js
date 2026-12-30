@@ -19,3 +19,18 @@ self.addEventListener('fetch', (evento) => {
     !rutasPublicas.has(destino.pathname)) return;
   evento.respondWith(fetch(request).catch(async () => (await caches.match(sinConexion)) ?? Response.error()));
 });
+
+self.addEventListener('push', event => {
+  const aviso = event.data?.json();
+  if (!aviso?.titulo || !aviso.texto) return;
+  const destino = aviso.destino === '/#calendario' ? '/#calendario' : '/#actualidad';
+  event.waitUntil(self.registration.showNotification(aviso.titulo, {
+    body: aviso.texto, tag: aviso.tag, icon: '/logos/icon-192.png', data: { destino },
+  }));
+});
+
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  const destino = event.notification.data?.destino === '/#calendario' ? '/#calendario' : '/#actualidad';
+  event.waitUntil(self.clients.openWindow(destino));
+});

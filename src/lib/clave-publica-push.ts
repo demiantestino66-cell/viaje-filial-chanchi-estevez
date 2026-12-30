@@ -1,0 +1,1 @@
+export const clavePublica = 'BLeaqOFMrTblsQOS28limPLter8USHKOSOOe9wFTah7kayEsTvWGVHEJvUiBIDZGkQZD9UaUUUm7hhn4tBbFbak';
