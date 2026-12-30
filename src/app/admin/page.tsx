@@ -1,4 +1,5 @@
 'use client';
+import PruebaPrivada from '@/components/PruebaPrivada';
 import CampoLocalidad from '@/components/CampoLocalidad';
 import Presidencia from '@/components/Presidencia';
 import ProgramarNovedades from '@/components/ProgramarNovedades';
@@ -331,6 +332,7 @@ export default function AdminSociosPage() {
           </div>
         </header>
 
+        <PruebaPrivada />
         <AdminNav activa="padron" />
         <div id="caja" className="scroll-mt-24"><Presidencia /></div>
         <ProgramarNovedades />
