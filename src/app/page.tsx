@@ -30,12 +30,12 @@ const CANALES_OFICIALES = [
     href: 'https://www.racingclub.com.ar/',
   },
   {
-    titulo: 'Racing Pass',
+    titulo: 'RacingPass',
     descripcion: 'Gestiones e información para socios.',
     href: 'https://pass.racingclub.com.ar/',
   },
   {
-    titulo: 'Tienda oficial Locademia',
+    titulo: 'Tienda oficial Lo’cademia',
     descripcion: 'Productos oficiales de Racing Club.',
     href: 'https://locademia.racingclub.com.ar/',
   },
@@ -231,11 +231,12 @@ export default function HomePage() {
         >
           <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 text-center text-sm font-bold uppercase tracking-wider sm:flex-row sm:flex-wrap sm:justify-center">
             {[
-              ['#actualidad', 'Actualidad'],
-              ['#proximo-partido', 'Fixture 2027'],
+              ['#noticias-racing', 'Noticias'],
+              ['#calendario', 'Fixture 2027'],
+              ['#fixture', 'Posiciones'],
               ['#beneficios', 'Beneficios'],
               ['/galeria', 'Galería'],
-              ['#comunicados', 'Comunicados'],
+              ['#comunicados', 'Canales oficiales'],
               ['#consultas', 'Consultas'],
             ].map(([href, label]) => (
               <a
@@ -346,7 +347,7 @@ export default function HomePage() {
                   onClick={cerrarModal}
                   className="block rounded-xl border border-sky-400/30 bg-slate-800/70 px-4 py-3 text-xs font-bold uppercase tracking-wider text-sky-200 transition hover:border-sky-300"
                 >
-                  Solicitar carnet de socio
+                  Solicitar el alta como socio
                 </Link>
                 <Link
                   href="/login"
@@ -446,7 +447,7 @@ export default function HomePage() {
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <a
-              href="#proximo-partido"
+              href="#calendario"
               className="portada-accion rounded-xl bg-sky-300 px-5 py-3 text-sm font-black uppercase tracking-wide text-slate-950 transition hover:bg-sky-200"
             >
               Fixture 2027
@@ -486,10 +487,10 @@ export default function HomePage() {
             <div className="mb-8 text-center">
               <p className="text-xs font-bold uppercase tracking-[0.25em] text-sky-300">Información verificada</p>
               <h2 className="mt-2 text-3xl font-black uppercase tracking-wide sm:text-4xl">
-                Comunicados <span className="text-sky-300">oficiales</span>
+                Canales <span className="text-sky-300">oficiales</span>
               </h2>
               <p className="mx-auto mt-3 max-w-2xl font-sans text-sm text-slate-300">
-                Consultá cada novedad directamente en las plataformas oficiales de Racing Club.
+                Accedé al sitio del club, a RacingPass y a la tienda oficial.
               </p>
             </div>
             <div className="grid gap-4 md:grid-cols-3">
@@ -521,7 +522,7 @@ export default function HomePage() {
                 Preguntas y consultas <span className="text-sky-300">generales</span>
               </h2>
               <p className="mt-4 font-sans text-sm leading-relaxed text-slate-300">
-                Completá el formulario y enviaremos tu consulta a la Filial Trelew por WhatsApp.
+                Completá el formulario. Se abrirá WhatsApp para que revises el mensaje y lo envíes a la filial.
               </p>
               <a
                 href={`https://wa.me/${WHATSAPP_FILIAL}`}
@@ -583,7 +584,7 @@ export default function HomePage() {
                 type="submit"
                 className="w-full rounded-xl bg-sky-400 px-5 py-4 text-sm font-black uppercase tracking-wider text-slate-950 shadow-[0_0_24px_rgba(56,189,248,0.2)] transition hover:bg-sky-300"
               >
-                Enviar consulta por WhatsApp
+                Abrir consulta en WhatsApp
               </button>
               {consultaEnviada && (
                 <p role="status" className="text-center font-sans text-xs text-slate-300">
