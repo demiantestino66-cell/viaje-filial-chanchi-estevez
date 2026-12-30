@@ -14,14 +14,16 @@ async function enviar(a:Aviso) {
     !/^(fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|web\.push\.apple\.com|[a-z0-9-]+\.notify\.windows\.com)$/.test(url.hostname)) return 'baja';
   const ttl=Math.floor((Date.parse(a.fin)-Date.now())/1000);
   if (!(ttl>0)) return 'listo';
+  const deportivo = a.tema==='horarios' || a.tema==='previa';
   const payload = JSON.stringify({titulo:titulos[a.tema],texto:a.detalle,tag:a.evento,
-    destino:['previa','horarios'].includes(a.tema)?'/#calendario':'/#actualidad'});
+    destino:deportivo?'/#calendario':'/#actualidad'});
   const req=webpush.generateRequestDetails({endpoint:a.endpoint,keys:a.claves},payload,{
-    TTL:ttl,urgency:'normal',vapidDetails:{subject:'https://viaje-filial-chanchi-estevez.vercel.app',
+    TTL:ttl,urgency:deportivo?'high':'normal',vapidDetails:{subject:'https://viaje-filial-chanchi-estevez.vercel.app',
     publicKey:Deno.env.get('FILIAL_VAPID_PUBLIC')!,privateKey:Deno.env.get('FILIAL_VAPID_PRIVATE')!},
   });
-  const res=await fetch(a.endpoint,{method:'POST',headers:req.headers,body:req.body,redirect:'error',signal:AbortSignal.timeout(7000)});
-  await res.body?.cancel();
+  const res=await fetch(a.endpoint,{method:'POST',headers:req.headers,body:new Uint8Array(req.body!),redirect:'error',signal:AbortSignal.timeout(7000)});
+  // Un fallo al liberar el cuerpo no debe provocar otro envío ya aceptado.
+  await res.body?.cancel().catch(()=>{});
   return res.ok?'listo':[404,410].includes(res.status)?'baja':'reintentar';
 }
 

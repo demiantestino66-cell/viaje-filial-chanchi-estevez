@@ -21,11 +21,20 @@ self.addEventListener('fetch', (evento) => {
 });
 
 self.addEventListener('push', event => {
-  const aviso = event.data?.json();
-  if (!aviso?.titulo || !aviso.texto) return;
+  // Una señal vacía es válida. No dependemos de otra petición para mostrarla.
+  let aviso;
+  try {
+    aviso = event.data?.json();
+  } catch {
+    aviso = null;
+  }
+  if (typeof aviso?.titulo !== 'string' || !aviso.titulo.trim() ||
+      typeof aviso?.texto !== 'string' || !aviso.texto.trim()) {
+    aviso = {titulo: 'Filial Trelew', texto: 'Abrí la app para consultar las novedades y el fixture.', tag: 'filial-general'};
+  }
   const destino = aviso.destino === '/#calendario' ? '/#calendario' : '/#actualidad';
   event.waitUntil(self.registration.showNotification(aviso.titulo, {
-    body: aviso.texto, tag: aviso.tag, icon: '/logos/icon-192.png', data: { destino },
+    body: aviso.texto, tag: typeof aviso.tag === 'string' ? aviso.tag : undefined, icon: '/logos/icon-192.png', data: { destino },
   }));
 });
 
