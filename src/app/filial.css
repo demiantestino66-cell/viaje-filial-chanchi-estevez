@@ -96,3 +96,9 @@
 .sello-carnet svg {width:100%;height:auto;}
 .sello-carnet span {display:block;font:600 clamp(6px,1.5vw,8px) monospace;letter-spacing:0;}
 @media print { .sello-carnet span {font-size:1.7mm;} }
+
+.acceso-socio {max-width:32rem; margin-inline:auto;}
+.acceso-socio .club-form {grid-template-columns:minmax(0,1fr);}
+.acceso-socio .alternativa,.opcion-ficha {display:block;width:100%;padding:14px;margin:12px 0;border:1px solid #49758e;border-radius:14px;background:#0b2237;}
+.opcion-ficha summary {cursor:pointer;font-weight:750;color:#98deff;padding:10px 0;}
+.club-panel:has(.acceso-socio) {max-width:38rem;}

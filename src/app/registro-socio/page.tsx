@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 import CampoLocalidad from '@/components/CampoLocalidad';
 import ConsultaFilial from '@/components/ConsultaFilial';
 
@@ -117,11 +118,12 @@ export default function RegistroSocioPage() {
               Asociate a la Filial
             </h1>
             <p className="mt-1.5 text-sm leading-relaxed text-slate-400">
-              Completá tus datos y cargá tu foto para generar tu credencial.
+              Completá tus datos y subí tu foto. La comisión revisará tu solicitud.
             </p>
           </div>
         </div>
 
+        <Link className="mb-5 inline-block text-sky-200 underline" href="/mi-cuenta">¿Ya figurás en el padrón? Vinculá tu ficha</Link>
         <form onSubmit={handleSubmit} className="relative grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="sm:col-span-2">
             <label className="mb-2 block text-xs font-semibold text-slate-300">Foto para el carnet</label>
@@ -142,7 +144,7 @@ export default function RegistroSocioPage() {
                   {previewFoto ? 'Foto seleccionada' : 'Subí tu foto de carnet'}
                 </span>
                 <span className="mt-1 block text-xs text-slate-400">
-                  {previewFoto ? 'Elegí otra imagen para reemplazarla' : 'Seleccioná una imagen desde tu dispositivo'}
+                  {previewFoto ? 'Elegí otra imagen para reemplazarla' : 'JPG, PNG o WebP de hasta 3 MB'}
                 </span>
               </span>
               <span className="rounded-xl border border-sky-300/20 bg-sky-300/10 px-4 py-2 text-[10px] font-bold uppercase tracking-wider text-sky-200 transition-all duration-300 group-hover:bg-sky-300/20">
@@ -153,9 +155,9 @@ export default function RegistroSocioPage() {
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-slate-300">Nombre</label>
+            <label htmlFor="nombre" className="mb-1.5 block text-xs font-semibold text-slate-300">Nombre</label>
             <input
-              type="text"
+              id="nombre" type="text"
               required
               className="w-full rounded-xl border border-white/10 bg-white/5 p-3 text-sm text-white outline-none transition-all placeholder:text-slate-500 focus:border-sky-500 focus:ring-2 focus:ring-sky-500 focus:outline-none"
               onChange={(e) => setFormData({ ...formData, nombre: e.target.value })}
@@ -163,9 +165,9 @@ export default function RegistroSocioPage() {
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-slate-300">Apellido</label>
+            <label htmlFor="apellido" className="mb-1.5 block text-xs font-semibold text-slate-300">Apellido</label>
             <input
-              type="text"
+              id="apellido" type="text"
               required
               className="w-full rounded-xl border border-white/10 bg-white/5 p-3 text-sm text-white outline-none transition-all placeholder:text-slate-500 focus:border-sky-500 focus:ring-2 focus:ring-sky-500 focus:outline-none"
               onChange={(e) => setFormData({ ...formData, apellido: e.target.value })}
@@ -173,18 +175,18 @@ export default function RegistroSocioPage() {
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-slate-300">DNI</label>
+            <label htmlFor="dni" className="mb-1.5 block text-xs font-semibold text-slate-300">DNI sin puntos</label>
             <input
-              type="text"
+              id="dni" inputMode="numeric" pattern="[0-9]{7,8}" title="Ingresá 7 u 8 números sin puntos" type="text"
               required
               className="w-full rounded-xl border border-white/10 bg-white/5 p-3 text-sm text-white outline-none transition-all placeholder:text-slate-500 focus:border-sky-500 focus:ring-2 focus:ring-sky-500 focus:outline-none"
               onChange={(e) => setFormData({ ...formData, dni: e.target.value })}
             />
           </div>
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-slate-300">Teléfono</label>
+            <label htmlFor="telefono" className="mb-1.5 block text-xs font-semibold text-slate-300">Teléfono</label>
             <input
-              type="text"
+              id="telefono" inputMode="tel" type="text"
               required
               placeholder="280..."
               className="w-full rounded-xl border border-white/10 bg-white/5 p-3 text-sm text-white outline-none transition-all placeholder:text-slate-500 focus:border-sky-500 focus:ring-2 focus:ring-sky-500 focus:outline-none"
@@ -196,9 +198,9 @@ export default function RegistroSocioPage() {
             <CampoLocalidad value={formData.localidad} onChange={localidad => setFormData({ ...formData, localidad })} />
           </div>
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-slate-300">N° Socio Racing</label>
+            <label htmlFor="socioRacing" className="mb-1.5 block text-xs font-semibold text-slate-300">N° Socio Racing</label>
             <input
-              type="text"
+              id="socioRacing" type="text"
               placeholder="Opcional"
               className="w-full rounded-xl border border-white/10 bg-white/5 p-3 text-sm text-white outline-none transition-all placeholder:text-slate-500 focus:border-sky-500 focus:ring-2 focus:ring-sky-500 focus:outline-none"
               onChange={(e) => setFormData({ ...formData, socioRacing: e.target.value })}
