@@ -14,7 +14,7 @@ import Beneficios from '@/components/Beneficios';
 import SocioSkeleton from '@/components/SocioSkeleton';
 import { InstalarFilial } from '@/components/InstalarFilial';
 
-const WHATSAPP_FILIAL = '5492804588309';
+import { WHATSAPP_FILIAL } from '@/components/ConsultaFilial';
 
 const AUDIOS = [
   '/audio/Audio.mp3',

@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from 'react';
 import { supabase } from '@/lib/supabase';
+import ConsultaFilial from '@/components/ConsultaFilial';
 
 export default function RecuperarClave() {
   const [ocupado, setOcupado] = useState(false);
@@ -47,6 +48,7 @@ export default function RecuperarClave() {
         </form>
         <p role="alert">{mensaje}</p>
       </>}
+      <ConsultaFilial motivo="acceso" />
     </section>
   </main>;
 }

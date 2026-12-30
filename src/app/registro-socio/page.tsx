@@ -1,5 +1,6 @@
 'use client';
 import CampoLocalidad from '@/components/CampoLocalidad';
+import ConsultaFilial from '@/components/ConsultaFilial';
 
 import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
@@ -212,6 +213,7 @@ export default function RegistroSocioPage() {
             {loading ? 'Cargando Solicitud...' : 'Enviar Solicitud de Socio'}
           </button>
         </form>
+        <ConsultaFilial motivo="alta" />
       </div>
     </main>
   );

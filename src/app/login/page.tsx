@@ -9,7 +9,7 @@ import { buscarSocioPorDni, type SocioPortal } from '@/lib/socios';
 import CarnetSocio from '@/components/CarnetSocio';
 import SocioSkeleton from '@/components/SocioSkeleton';
 
-const WHATSAPP_FILIAL = '5492804588309';
+import ConsultaFilial, { WHATSAPP_FILIAL } from '@/components/ConsultaFilial';
 
 function describirErrorAuth(error: unknown) {
   if (typeof error !== 'object' || error === null) {
@@ -334,6 +334,7 @@ export default function LoginPage() {
           </form>
         )}
 
+        <ConsultaFilial motivo="acceso" />
         <div className="mt-6 text-center border-t border-slate-800 pt-4">
           <Link href="/" className="text-xs text-slate-400 hover:text-sky-300 transition-colors">
             ← Volver a la web principal
