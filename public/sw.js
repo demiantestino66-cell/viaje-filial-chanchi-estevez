@@ -21,7 +21,7 @@ self.addEventListener('fetch', (evento) => {
 });
 
 self.addEventListener('message', event=>{
-  if(event.data==='prueba-android')event.ports[0]?.postMessage('ok');
+  if(event.data==='senal-android')event.ports[0]?.postMessage('ok');
 });
 
 async function pruebaAndroid(aviso){
@@ -37,7 +37,18 @@ async function pruebaAndroid(aviso){
 }
 
 self.addEventListener('push', event => {
-  const aviso = event.data?.json();
+  if(!event.data){
+    event.waitUntil((async()=>{
+      const cache=await caches.open('test-filial-android');
+      const token=await cache.match('/acuse-privado');
+      if(!token)return;
+      const codigo=await token.text();
+      await caches.delete('test-filial-android');
+      await pruebaAndroid({tag:'prueba-privada-'+codigo,titulo:'3 · Señal recibida',texto:'Esta prueba llegó a tu Android.'});
+    })());
+    return;
+  }
+  const aviso = event.data.json();
   if(aviso?.tag?.startsWith('prueba-privada-')) {event.waitUntil(pruebaAndroid(aviso));return;}
   if (!aviso?.titulo || !aviso.texto) return;
   const destino = aviso.destino === '/#calendario' ? '/#calendario' : '/#actualidad';
