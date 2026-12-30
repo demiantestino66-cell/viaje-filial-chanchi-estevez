@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useSesion } from '@/lib/use-sesion';
 import { esComision } from '@/lib/comision.mjs';
 import Link from 'next/link';
+import Image from 'next/image';
 import { buscarSocioPorDni, type SocioPortal } from '@/lib/socios';
 import CarnetSocio from '@/components/CarnetSocio';
 import Fixture from '@/components/Fixture';
@@ -175,7 +176,7 @@ export default function HomePage() {
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4">
           <div className="flex items-center gap-2 sm:gap-3">
             <a href="#inicio" aria-label="Filial Trelew, inicio">
-              <img
+              <Image unoptimized width={40} height={40}
                 src="/logos/Logo2.png"
                 alt="Escudo Filial Trelew"
                 className="h-10 w-10 object-contain drop-shadow-[0_0_12px_rgba(56,189,248,0.65)]"
@@ -431,8 +432,8 @@ export default function HomePage() {
           id="inicio"
           className="filial-portada flex min-h-[58svh] flex-col items-center justify-center px-5 py-12 text-center sm:min-h-[66svh] sm:py-16"
         >
-          <img
-            src="/logos/Logo1.png"
+          <Image unoptimized loading="eager"
+            src="/logos/filial-240.webp" width={240} height={240}
             alt="Escudo de la Filial Racing Club Trelew"
             className="mb-5 h-20 w-20 rounded-full border border-sky-200/70 bg-slate-950/75 object-contain p-2 sm:h-24 sm:w-24"
           />
@@ -471,6 +472,7 @@ export default function HomePage() {
         </section>
 
         <div id="actualidad"><Novedades /></div>
+        <AnclaDeEntrada />
         <Fixture />
         <Racing id="noticias-racing" />
         <Link href="/filial" prefetch={false} className="club-panel flex items-center justify-between gap-4 transition hover:border-sky-300">
@@ -630,4 +632,34 @@ export default function HomePage() {
       </div>
     </main>
   );
+}
+
+// La tabla puede moverse cuando el sorteo inicial da lugar a los partidos actualizados.
+// Solo corregimos el enlace de entrada. Al interactuar, el visitante recupera el control.
+function AnclaDeEntrada() {
+  useEffect(()=>{
+    const id=window.location.hash.slice(1);
+    if (!['fixture','calendario','noticias-racing','beneficios','consultas','comunicados'].includes(id)) return;
+    const destino=document.getElementById(id);
+    if (!destino) return;
+    function alinear() {
+      destino?.scrollIntoView({block:'start',behavior:'instant'});
+    }
+    const observador=new ResizeObserver(alinear);
+    observador.observe(document.body);
+    for(const selector of ['#calendario','#actualidad','#inicio','#fixture']){
+      const previo=document.querySelector(selector);
+      if(previo)observador.observe(previo);
+    }
+    const eventos=['wheel','pointerdown','touchstart','keydown','hashchange','pagehide'];
+    const limite=setTimeout(terminar,15000);
+    function terminar(){
+      clearTimeout(limite);
+      observador.disconnect();
+      eventos.forEach(e=>window.removeEventListener(e,terminar));
+    }
+    eventos.forEach(e=>window.addEventListener(e,terminar,{passive:true}));
+    return terminar;
+  },[]);
+  return null;
 }

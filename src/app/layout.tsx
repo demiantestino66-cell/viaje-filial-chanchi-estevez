@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   manifest: "/manifest.json",
   appleWebApp: { capable: true, title: "Filial Trelew", statusBarStyle: "black-translucent" },
   icons: {
-    icon: "/logos/Logo1.png",
+    icon: "/logos/icon-192.png",
     apple: "/logos/apple-touch.png",
   },
 };

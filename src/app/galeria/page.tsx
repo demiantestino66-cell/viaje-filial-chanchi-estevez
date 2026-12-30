@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
-import { medios } from '@/components/Novedades';
+import { publicaciones } from './publicaciones';
 import { useEffect, useRef, useState } from 'react';
 import styles from './galeria.module.css';
 import { archivo, secciones } from './archivo';
@@ -17,21 +17,22 @@ export default function Galeria() {
   const visor = useRef<HTMLDialogElement>(null);
   const [nuevas, actualizar] = useState<typeof archivo>([]);
   useEffect(() => {
-    let vigente = true;
+    let consulta:AbortController|undefined;
     async function cargar() {
-      const {data} = await supabase.from('galeria_filial')
-        .select('id,titulo,categoria,archivo,miniatura,duracion').eq('activa',true).order('creado',{ascending:false});
-      if (!vigente || !data || visor.current?.open) return;
-      actualizar(data.map(x => {
-        const segundos = Math.ceil(x.duracion);
-        return {id:x.id, titulo:x.titulo, seccion:x.categoria,
-          duracion: segundos ? Math.floor(segundos/60)+':'+String(segundos%60).padStart(2,'0') : undefined,
-          src: medios.getPublicUrl(x.archivo).data.publicUrl, mini: medios.getPublicUrl(x.miniatura).data.publicUrl};
-      }));
+      if (document.hidden || consulta || visor.current?.open) return;
+      const control=new AbortController();
+      consulta=control;
+      const limite=setTimeout(()=>control.abort(),10000);
+      try {
+        const fotos=await publicaciones(supabase,control.signal);
+        if(!control.signal.aborted && !visor.current?.open) actualizar(fotos);
+      } catch { /* La colección histórica funciona sin la consulta remota. */ }
+      finally {clearTimeout(limite);consulta=undefined;}
     }
     void cargar();
-    window.addEventListener('focus', cargar);
-    return () => { vigente = false; window.removeEventListener('focus', cargar); };
+    const timer=setInterval(cargar,60000);
+    window.addEventListener('focus',cargar);
+    return () => {consulta?.abort();clearInterval(timer);window.removeEventListener('focus',cargar);};
   },[]);
   const lista = [...nuevas,...archivo].filter(x => filtro === 'Todas' || x.seccion === filtro ||
     (filtro === 'Videos y saludos' && x.duracion));
@@ -46,6 +47,7 @@ export default function Galeria() {
       </header>
       <p className={styles.etiqueta}>Galería de la filial</p>
       <h1 className="filial-oswald">Nuestra historia <em>en imágenes</em></h1>
+      <a className={styles.archivo} href="https://racing-filial-trelew-chanchi.vercel.app/galeria.html" target="_blank" rel="noreferrer">Descargar originales del archivo histórico ↗</a>
       <nav aria-label="Filtrar galería">
         {['Todas', ...secciones].map(nombre => <button key={nombre} aria-pressed={filtro === nombre}
           onClick={() => {filtrar(nombre); mostrar(lote);}}>{nombre}</button>)}
