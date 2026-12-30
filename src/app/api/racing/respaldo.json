@@ -1,0 +1,42 @@
+{
+  "notas": [
+    {
+      "titulo": "Mellizo, día 1",
+      "href": "https://www.racingclub.com.ar/primer-equipo/nota/2026/12/16130_mellizo-dia-1/",
+      "seccion": "Primer equipo"
+    },
+    {
+      "titulo": "Palabra a palabra...",
+      "href": "https://www.racingclub.com.ar/primer-equipo/nota/2026/12/16129_palabra-a-palabra/",
+      "seccion": "Primer equipo"
+    },
+    {
+      "titulo": "\"Racing es un desafío grande que cualquier entrenador quisiera asumir\"",
+      "href": "https://www.racingclub.com.ar/primer-equipo/nota/2026/12/16127_racing-es-un-desafio-grande-que-cualquier-entrenador-quisiera-asumir/",
+      "seccion": "Primer equipo"
+    },
+    {
+      "titulo": "La Reserva tiene su película",
+      "href": "https://www.racingclub.com.ar/club/nota/2026/12/16128_la-reserva-tiene-su-pelicula/",
+      "seccion": "Club"
+    },
+    {
+      "titulo": "De festejo en festejo",
+      "href": "https://www.racingclub.com.ar/club/nota/2026/12/16124_de-festejo-en-festejo/",
+      "seccion": "Club"
+    },
+    {
+      "titulo": "Y no lo soñaron...",
+      "href": "https://www.racingclub.com.ar/club/nota/2026/12/16121_y-no-lo-sonaron/",
+      "seccion": "Club"
+    }
+  ],
+  "promedio": {
+    "torneo": "LPF Clausura 2026",
+    "puesto": 15,
+    "jugados": 64,
+    "valor": "1,391"
+  },
+  "consultado": "2026-12-30T16:08:26.169Z",
+  "tablas": []
+}

@@ -1,34 +1,54 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { leerRacing } from '@/lib/lectura-racing';
+import { useEffect, useRef, useState } from 'react';
 import { estadisticas, noticias, primerEquipo, type RacingFeed } from '@/lib/racing';
 
 export default function Racing({ id = 'actualidad' }: { id?: string }) {
+  const seccion = useRef<HTMLElement>(null);
   const [feed,setFeed] = useState<RacingFeed|null>(null);
   const [listo,setListo] = useState(false);
   useEffect(()=>{
+    const nodo = seccion.current;
+    if (!nodo) return;
+    let cerca = false;
     const controller = new AbortController();
     let pendiente = false;
     let consultado = 0;
     async function cargar() {
-      if(document.hidden || pendiente || Date.now() - consultado < 900_000) return;
+      if(!cerca || document.hidden || pendiente || Date.now() - consultado < 900_000) return;
       pendiente = true;
       consultado = Date.now();
       try {
-        const res = await fetch('/api/racing',{signal:controller.signal});
-        if (!res.ok) throw Error();
-        const data = await res.json();
-        if (!controller.signal.aborted) setFeed(data);
-      } catch { if (!controller.signal.aborted) setListo(true); }
+        const consulta = new AbortController();
+        const cancelar = () => consulta.abort();
+        controller.signal.addEventListener('abort',cancelar);
+        const limite = setTimeout(cancelar,8500);
+        const data = await leerRacing(consulta.signal);
+        clearTimeout(limite);
+        controller.signal.removeEventListener('abort',cancelar);
+        if (controller.signal.aborted) return;
+        if (data.notas.length || data.promedio) setFeed(data);
+        else {
+          const res = await fetch('/api/racing',{signal:controller.signal});
+          if (!res.ok) return;
+          const copia: RacingFeed = await res.json();
+          if (!controller.signal.aborted) setFeed(anterior => anterior ?? copia);
+        }
+      } catch { /* Los accesos oficiales quedan disponibles. */ }
       finally {pendiente=false; if(!controller.signal.aborted) setListo(true);}
     }
-    void cargar();
-    const timer = setInterval(cargar,900_000);
+    const observer = new IntersectionObserver(([entrada])=>{
+      cerca = entrada.isIntersecting;
+      if (cerca) void cargar();
+    },{rootMargin:'500px'});
+    observer.observe(nodo);
+    const timer = setInterval(cargar,60_000);
     document.addEventListener('visibilitychange',cargar);
-    return ()=>{controller.abort();clearInterval(timer);document.removeEventListener('visibilitychange',cargar);};
+    return ()=>{observer.disconnect();controller.abort();clearInterval(timer);document.removeEventListener('visibilitychange',cargar);};
   },[]);
   const balance = feed?.promedio;
-  return <section id={id} className="club-panel">
+  return <section ref={seccion} id={id} className="club-panel">
     <p className="club-kicker">Desde Avellaneda</p>
     <h2>Noticias oficiales</h2>
     {feed?.notas.length ? <div className="club-grid">{feed.notas.map(n =>
@@ -50,7 +70,7 @@ export default function Racing({ id = 'actualidad' }: { id?: string }) {
       </>}
       <a href={estadisticas} target="_blank" rel="noreferrer">Ver estadísticas en Racing Club ↗</a>
     </div>
-    {feed && (feed.notas.length > 0 || balance) && <p>Consulta al club · {new Date(feed.consultado).toLocaleString('es-AR',{timeZone:'America/Argentina/Buenos_Aires',dateStyle:'short',timeStyle:'short'})} h (Argentina)</p>}
+    {feed && (feed.notas.length > 0 || balance) && <p>Última consulta con datos · {new Date(feed.consultado).toLocaleString('es-AR',{timeZone:'America/Argentina/Buenos_Aires',dateStyle:'short',timeStyle:'short',hour12:false})} (Argentina)</p>}
     <div className="club-actions">
       <a href="https://pass.racingclub.com.ar/" target="_blank" rel="noreferrer">RacingPass ↗</a>
       <a href="https://racing-filial-trelew-chanchi.vercel.app" target="_blank" rel="noreferrer">Web de la filial ↗</a>
