@@ -3,7 +3,7 @@
 import { Analytics } from "@vercel/analytics/next";
 import { usePathname } from "next/navigation";
 
-const paginasPublicas = new Set(["/", "/beneficios", "/novedades", "/galeria"]);
+const paginasPublicas = new Set(["/", "/beneficios", "/novedades", "/galeria", "/filial"]);
 
 export default function AnaliticaPublica() {
   const ruta = usePathname();

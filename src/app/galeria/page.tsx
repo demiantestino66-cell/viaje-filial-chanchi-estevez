@@ -21,7 +21,7 @@ export default function Galeria() {
     <div className={styles.contenido}>
       <header>
         <Link href="/" prefetch={false}>← Volver a la filial</Link>
-        <span>Trelew · Chubut</span>
+        <Link href="/filial" prefetch={false}>Historia de la filial →</Link>
       </header>
       <p className={styles.etiqueta}>Galería de la filial</p>
       <h1 className="filial-oswald">Nuestra historia <em>en imágenes</em></h1>

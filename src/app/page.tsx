@@ -235,6 +235,7 @@ export default function HomePage() {
               ['#calendario', 'Fixture 2027'],
               ['#fixture', 'Posiciones'],
               ['#beneficios', 'Beneficios'],
+              ['/filial', 'La filial'],
               ['/galeria', 'Galería'],
               ['#comunicados', 'Canales oficiales'],
               ['#consultas', 'Consultas'],
@@ -472,6 +473,13 @@ export default function HomePage() {
         <div id="actualidad"><Novedades /></div>
         <Fixture />
         <Racing id="noticias-racing" />
+        <Link href="/filial" prefetch={false} className="club-panel flex items-center justify-between gap-4 transition hover:border-sky-300">
+          <span>
+            <span className="club-kicker">La filial</span>
+            <span className="mt-1 block text-xl font-extrabold sm:text-3xl">Nuestra historia y el Chanchi Estévez</span>
+          </span>
+          <span className="text-3xl text-sky-200" aria-hidden="true">→</span>
+        </Link>
         <a href="/galeria" className="club-panel flex items-center justify-between gap-4 transition hover:border-sky-300">
           <span>
             <span className="club-kicker">Galería de la filial</span>
