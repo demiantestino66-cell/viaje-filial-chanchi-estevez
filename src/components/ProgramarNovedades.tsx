@@ -6,6 +6,7 @@ import { campos, datosPublicacion, estado, fechaAR, horaArgentina, tipoDe, tipos
 import EliminarMedio from './EliminarMedio';
 import GestionGaleria, { VistaPrevia } from './GestionGaleria';
 import { medios, Adjunto } from './Novedades';
+import { SelectorMedio, useArchivoLocal } from './SelectorMedio';
 import { supabase } from '@/lib/supabase';
 import styles from './agenda.module.css';
 
@@ -46,7 +47,8 @@ async function modificar(n: Registro, cambio: ReturnType<typeof datosPublicacion
 }
 
 function Editor() {
-  const [file,elegir] = useState<File>();
+  const seleccion = useArchivoLocal();
+  const {file} = seleccion;
   const [tipo,setTipo] = useState<Tipo>('novedades');
   const [filtro,filtrar] = useState<Tipo|'todas'>('todas');
   const [lista,setLista] = useState<Registro[]>([]);
@@ -72,7 +74,7 @@ function Editor() {
   },[revision]);
 
   function abrir(n: Registro|null) {
-    elegir(undefined);
+    seleccion.limpiar();
     setEdicion(n);
     setTipo(n ? tipoDe(n) : 'novedades');
     setInicioNuevo(Date.now());
@@ -91,6 +93,7 @@ function Editor() {
   }
   function guardar(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (ocupado || seleccion.bloqueado) return;
     const form = new FormData(event.currentTarget);
     void ejecutar(async ()=>{
       const datos = datosPublicacion(form);
@@ -123,11 +126,10 @@ function Editor() {
           <input name="lugar" maxLength={160} defaultValue={edicion?.lugar ?? ''}/>
         </label>
         {tipo!=='novedades' && <small className={styles.ancho}>El botón de consulta abre WhatsApp con el título y la fecha de la actividad. La comisión confirma los lugares.</small>}
-        {!edicion ? <label className={styles.ancho}>Foto o video opcional
-          <input name="archivo" onChange={e=>elegir(e.target.files?.[0])} type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,.mov,.m4v"/>
-          <small>JPG, PNG, WebP, MP4 o MOV. Hasta 25 MB y un minuto de video. Si lo dejás vacío se usa el escudo.</small>
-        </label> : <div className={styles.adjunto}><Adjunto n={edicion}/></div>}
-        {!edicion && file && file.size <= 25*1024*1024 && <VistaPrevia file={file}/>}
+        {!edicion ? <div className={styles.ancho}>
+          <SelectorMedio seleccion={seleccion} opcional ocupado={ocupado} alElegir={()=>setMensaje('')}/>
+        </div> : <div className={styles.adjunto}><Adjunto n={edicion}/></div>}
+        {!edicion && file && <VistaPrevia file={file}/>}
       </fieldset>
       <fieldset disabled={ocupado}>
         <legend>Visibilidad en la app y la web</legend>
@@ -135,7 +137,7 @@ function Editor() {
         <label>Retirar el aviso<input name="hasta" type="datetime-local" required defaultValue={horaArgentina(edicion ? Date.parse(edicion.hasta) : inicioNuevo+86400000)}/></label>
       </fieldset>
       <div className="club-actions">
-        <button type="submit" disabled={ocupado}>{ocupado ? 'Procesando…' : edicion ? 'Guardar cambios' : 'Guardar programación'}</button>
+        <button type="submit" disabled={ocupado || seleccion.bloqueado}>{ocupado ? 'Procesando…' : edicion ? 'Guardar cambios' : 'Guardar programación'}</button>
         {edicion && <button type="button" disabled={ocupado} onClick={()=>abrir(null)}>Cancelar edición</button>}
       </div>
     </form>
