@@ -226,14 +226,15 @@ export default function HomePage() {
           aria-label="Navegación principal"
           inert={!isMenuOpen}
           className={`overflow-hidden border-t border-sky-400/15 bg-slate-950/95 transition-all duration-300 ${
-            isMenuOpen ? 'max-h-96 py-4' : 'max-h-0'
+            isMenuOpen ? 'max-h-[calc(100dvh-4rem)] overflow-y-auto py-4' : 'max-h-0'
           }`}
         >
-          <div className="mx-auto flex max-w-3xl flex-col gap-2 px-4 text-center text-sm font-bold uppercase tracking-wider sm:flex-row sm:justify-center">
+          <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 text-center text-sm font-bold uppercase tracking-wider sm:flex-row sm:flex-wrap sm:justify-center">
             {[
               ['#actualidad', 'Actualidad'],
               ['#proximo-partido', 'Fixture 2027'],
               ['#beneficios', 'Beneficios'],
+              ['/galeria', 'Galería'],
               ['#comunicados', 'Comunicados'],
               ['#consultas', 'Consultas'],
             ].map(([href, label]) => (
@@ -470,6 +471,13 @@ export default function HomePage() {
         <div id="actualidad"><Novedades /></div>
         <Fixture />
         <Racing id="noticias-racing" />
+        <a href="/galeria" className="club-panel flex items-center justify-between gap-4 transition hover:border-sky-300">
+          <span>
+            <span className="club-kicker">Galería de la filial</span>
+            <span className="mt-1 block text-xl font-extrabold sm:text-3xl">Nuestra historia en imágenes</span>
+          </span>
+          <span className="text-3xl text-sky-200" aria-hidden="true">→</span>
+        </a>
         <section className="club-panel"><p className="club-kicker">Desde Trelew al Cilindro</p><h2>Ayuda para el socio viajero</h2><details><summary>¿Dónde consulto mis cuotas?</summary><p>En Mi cuenta ves tu cuota de la filial. Para consultar tu cuenta de Racing Club de Avellaneda ingresá a <a href="https://pass.racingclub.com.ar/">RacingPass</a> con tus credenciales.</p></details><details><summary>¿Cómo confirmo entradas, sector y punto de encuentro?</summary><p>Consultá al presidente antes de reservar. La disponibilidad visitante depende del partido y del cupo confirmado.</p><a href={`https://wa.me/${WHATSAPP_FILIAL}`}>Consultar por WhatsApp</a></details><details><summary>Quiero viajar por mi cuenta</summary><p>Buscá Trelew como origen y la ciudad del partido como destino. Confirmá la sede y la fecha antes de comprar.</p><div className="club-actions"><a href="https://www.aerolineas.com.ar/">Buscar vuelos</a><a href="https://www.plataforma10.com.ar/">Buscar colectivos</a></div></details></section>
         <Beneficios />
 
