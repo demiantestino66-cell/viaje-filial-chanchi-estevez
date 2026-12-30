@@ -140,3 +140,23 @@ export async function leerPosiciones(competencia: string, signal: AbortSignal) {
     if (data.length < cantidad) return filas;
   }
 }
+
+// Totales de la competencia seleccionada. Evita contar partidos de otros equipos o sin marcador.
+export async function leerBalance(competencia: string, signal: AbortSignal) {
+  const {data,error} = await supabase.from('partidos')
+    .select('goles_local,goles_visitante,local:equipos!partidos_local_id_fkey(es_racing),visitante:equipos!partidos_visitante_id_fkey(es_racing)')
+    .eq('competencia_id',competencia).eq('estado','finalizado')
+    .not('goles_local','is',null).not('goles_visitante','is',null).abortSignal(signal)
+    .overrideTypes<Pick<PartidoFixture,'local'|'visitante'|'goles_local'|'goles_visitante'>[], {merge:false}>();
+  if (error) throw error;
+  const balance = { jugados:0, ganados:0, empatados:0, perdidos:0, favor:0, contra:0 };
+  for (const p of data) {
+    if ((!p.local?.es_racing && !p.visitante?.es_racing) || p.goles_local === null || p.goles_visitante === null) continue;
+    const [gf,gc] = p.local?.es_racing ? [p.goles_local,p.goles_visitante] : [p.goles_visitante,p.goles_local];
+    balance.jugados++;
+    balance[gf === gc ? 'empatados' : gf > gc ? 'ganados' : 'perdidos']++;
+    balance.favor += gf;
+    balance.contra += gc;
+  }
+  return balance;
+}

@@ -1,5 +1,5 @@
 (() => {
-  const seccion = document.getElementById('noticias');
+  const seccion = document.getElementById('avisos-filial') || document.getElementById('noticias');
   if (!seccion || document.getElementById('novedades-filial')) return;
   const portal = 'https://viaje-filial-chanchi-estevez.vercel.app';
   const marco = document.createElement('iframe');

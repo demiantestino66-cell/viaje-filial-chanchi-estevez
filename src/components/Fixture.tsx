@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import { useCallback, useEffect, useState } from 'react';
 import {
-  leerCompetencias, leerCruces, leerPartidos, leerPosiciones, leerProximoPartido, TEMPORADA_FIXTURE,
+  leerBalance, leerCompetencias, leerCruces, leerPartidos, leerPosiciones, leerProximoPartido, TEMPORADA_FIXTURE,
   ESTADOS_PARTIDO, TRAMOS_PARTIDO, ZONA_HORARIA_FIXTURE,
   type CompetenciaFixture, type EquipoFixture, type FiltroFixture, type PartidoFixture,
 } from '@/lib/fixture';
@@ -388,6 +388,21 @@ function CalendarioSorteo() {
   </>;
 }
 
+function Balance({competencia}: {competencia: CompetenciaFixture}) {
+  const consultar = useCallback((signal: AbortSignal) => leerBalance(competencia.id, signal), [competencia.id]);
+  const { datos, error, reintentar } = useLecturaFixture(consultar);
+  if (error) return <ErrorFixture mensaje="No pudimos actualizar el balance de Racing." reintentar={reintentar}/>;
+  if (!datos) return null;
+  return <div className="mt-4 rounded-2xl bg-sky-100 p-4">
+    <h3 className="font-bold">Racing · {competencia.nombre}</h3>
+    {!datos.jugados ? <p>El balance aparecerá al cargar el primer resultado final de Racing.</p> :
+      <dl className="mt-3 grid grid-cols-2 gap-2 text-center sm:grid-cols-3 lg:grid-cols-6">
+        {[['Jugados',datos.jugados],['Ganados',datos.ganados],['Empatados',datos.empatados],['Perdidos',datos.perdidos],['Goles a favor',datos.favor],['Goles en contra',datos.contra]].map(([label,value]) =>
+          <div className="rounded-xl bg-white p-2" key={label}><dt className="text-sm">{label}</dt><dd className="text-2xl font-bold">{value}</dd></div>)}
+      </dl>}
+  </div>;
+}
+
 export default function Fixture() {
   const { datos: competencias, error, reintentar } = useLecturaFixture(leerCompetencias);
   const [calendario, elegirCalendario] = useState('');
@@ -414,6 +429,7 @@ export default function Fixture() {
       <h2 id="titulo-posiciones">Tabla de posiciones</h2>
       {competencias && competenciaTabla ? <>
         <SeleccionarCompetencia competencias={competencias} valor={competenciaTabla.id} cambiar={elegirTabla} />
+        <Balance competencia={competenciaTabla} />
         <TablaPosiciones key={competenciaTabla.id} competencia={competenciaTabla.id} />
       </> : error ? <ErrorFixture mensaje="No pudimos cargar las competencias para las posiciones." reintentar={reintentar} />
         : competencias ? <p className={styles.mensaje} role="status">Todavía no hay posiciones publicadas.</p>

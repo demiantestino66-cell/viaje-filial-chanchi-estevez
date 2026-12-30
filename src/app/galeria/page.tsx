@@ -2,7 +2,9 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useRef, useState } from 'react';
+import { supabase } from '@/lib/supabase';
+import { medios } from '@/components/Novedades';
+import { useEffect, useRef, useState } from 'react';
 import styles from './galeria.module.css';
 import { archivo, secciones } from './archivo';
 
@@ -13,7 +15,26 @@ export default function Galeria() {
   const [cantidad, mostrar] = useState(lote);
   const [indice, seleccionar] = useState<number | null>(null);
   const visor = useRef<HTMLDialogElement>(null);
-  const lista = archivo.filter(x => filtro === 'Todas' || x.seccion === filtro);
+  const [nuevas, actualizar] = useState<typeof archivo>([]);
+  useEffect(() => {
+    let vigente = true;
+    async function cargar() {
+      const {data} = await supabase.from('galeria_filial')
+        .select('id,titulo,categoria,archivo,miniatura,duracion').eq('activa',true).order('creado',{ascending:false});
+      if (!vigente || !data || visor.current?.open) return;
+      actualizar(data.map(x => {
+        const segundos = Math.ceil(x.duracion);
+        return {id:x.id, titulo:x.titulo, seccion:x.categoria,
+          duracion: segundos ? Math.floor(segundos/60)+':'+String(segundos%60).padStart(2,'0') : undefined,
+          src: medios.getPublicUrl(x.archivo).data.publicUrl, mini: medios.getPublicUrl(x.miniatura).data.publicUrl};
+      }));
+    }
+    void cargar();
+    window.addEventListener('focus', cargar);
+    return () => { vigente = false; window.removeEventListener('focus', cargar); };
+  },[]);
+  const lista = [...nuevas,...archivo].filter(x => filtro === 'Todas' || x.seccion === filtro ||
+    (filtro === 'Videos y saludos' && x.duracion));
   const actual = indice === null ? null : lista[indice];
   const mover = (paso: number) => seleccionar(i => i === null ? null : (i + paso + lista.length) % lista.length);
 
@@ -36,10 +57,10 @@ export default function Galeria() {
           return <button key={x.id} className={destacada ? styles.destacada : styles.tarjeta}
             onClick={() => {seleccionar(i); visor.current?.showModal();}}
             aria-label={(x.duracion ? 'Reproducir ' : 'Ampliar ') + x.titulo}>
-            <Image unoptimized fill src={x.base + (destacada ? '.webp' : '-mini.webp')} alt="" loading={i === 0 ? 'eager' : 'lazy'}/>
+            <Image unoptimized fill src={destacada && !x.duracion ? x.src : x.mini} alt="" loading={i === 0 ? 'eager' : 'lazy'}/>
             {x.duracion && <span className={styles.play}>▶ &nbsp;{x.duracion}</span>}
             <span className={styles.pie}>
-              {destacada && <small>Somos Filial</small>}
+              {destacada && <small>{x.seccion}</small>}
               {x.titulo}
             </span>
           </button>;
@@ -59,8 +80,8 @@ export default function Galeria() {
           </div>
           <div className={styles.marco}>
             {actual.duracion
-              ? <video key={actual.id} controls playsInline autoPlay src={actual.base + '.mp4'} aria-label={actual.titulo}/>
-              : <Image key={actual.id} unoptimized fill loading="eager" src={actual.base + '.webp'} alt={actual.titulo}/>}
+              ? <video key={actual.id} controls playsInline autoPlay src={actual.src} aria-label={actual.titulo}/>
+              : <Image key={actual.id} unoptimized fill loading="eager" src={actual.src} alt={actual.titulo}/>}
           </div>
           <div className={styles.barra}>
             <button aria-label="Anterior" onClick={() => mover(-1)}>←</button>

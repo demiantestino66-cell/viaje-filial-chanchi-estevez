@@ -1,7 +1,8 @@
 export const secciones = ['Somos Filial', 'Nuestro padrino', 'Nuestra historia', 'La Academia', 'Videos y saludos'] as const;
 
 function pieza(id: string, titulo: string, categoria: 0 | 1 | 2 | 3 | 4, duracion?: string) {
-  return { id, titulo, seccion: secciones[categoria], duracion, base: '/archivo-filial/' + id };
+  const base = '/archivo-filial/' + id;
+  return { id, titulo, seccion: secciones[categoria], duracion, src: base + (duracion ? '.mp4' : '.webp'), mini: base + '-mini.webp' };
 }
 
 const comunidad = [

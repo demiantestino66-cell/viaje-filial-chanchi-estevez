@@ -38,7 +38,7 @@ export default function Novedades() {
     <div className="club-grid">{noticias.map(n => {
       const url = n.archivo.startsWith('campania-') ? '/novedades/' + n.archivo : medios.getPublicUrl(n.archivo).data.publicUrl;
       return <article key={n.id}><h3>{n.titulo}</h3>{n.archivo.endsWith('.mp4')
-        ? <video controls playsInline preload="metadata" src={url} aria-label={n.titulo} style={{width:'100%'}} />
+        ? <video controls playsInline preload="none" src={url} aria-label={n.titulo} style={{width:'100%'}} />
         : <a href={url} target="_blank" rel="noreferrer" aria-label={'Ampliar ' + n.titulo}>
           <Image unoptimized src={url} width={720} height={960} style={{width:'100%',height:'auto'}} alt={n.titulo} />
         </a>}</article>;

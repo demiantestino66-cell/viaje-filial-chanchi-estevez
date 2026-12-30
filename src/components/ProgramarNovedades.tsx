@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, type FormEvent } from 'react';
+import GestionGaleria, { VistaPrevia } from './GestionGaleria';
 import { medios, type Novedad } from './Novedades';
 import { supabase } from '@/lib/supabase';
 
@@ -32,6 +33,7 @@ function medirVideo(archivo: File): Promise<number> {
 }
 
 function Editor() {
+  const [file,elegir] = useState<File>();
   const [lista,setLista] = useState<Novedad[]>([]);
   const [edicion,setEdicion] = useState<Novedad|null>(null);
   const [inicioNuevo,setInicioNuevo] = useState(() => Date.now());
@@ -49,6 +51,7 @@ function Editor() {
   },[revision]);
 
   function volverANueva() {
+    elegir(undefined);
     setEdicion(null);
     setInicioNuevo(Date.now());
   }
@@ -104,10 +107,11 @@ function Editor() {
     finally { setOcupado(false); }
   }
   return <>
-    <p>Elegí cuándo aparece la novedad y cuándo se retira de la portada. Horarios de Argentina.</p>
+    <p>Elegí cuándo aparece la novedad y cuándo se retira de la portada de la app y de la web institucional. Horarios de Argentina.</p>
     <form key={edicion?.id ?? inicioNuevo} className="club-form" onSubmit={guardar}>
       <label>Título<input name="titulo" required maxLength={140} defaultValue={edicion?.titulo}/></label>
-      {!edicion && <label>Flyer o video de hasta 1 minuto (25 MB)<input name="archivo" type="file" accept="image/jpeg,image/png,image/webp,video/mp4" required/></label>}
+      {!edicion && <label>Flyer o video de hasta 1 minuto (25 MB)<input name="archivo" onChange={e=>elegir(e.target.files?.[0])} type="file" accept="image/jpeg,image/png,image/webp,video/mp4" required/></label>}
+      {!edicion && file && file.size <= 25*1024*1024 && <VistaPrevia file={file}/>}
       <label>Desde<input name="desde" type="datetime-local" required defaultValue={horaArgentina(edicion ? Date.parse(edicion.desde) : inicioNuevo)}/></label>
       <label>Hasta<input name="hasta" type="datetime-local" required defaultValue={horaArgentina(edicion ? Date.parse(edicion.hasta) : inicioNuevo+86400000)}/></label>
       <button disabled={ocupado}>{ocupado ? 'Guardando…' : 'Guardar programación'}</button>
@@ -124,7 +128,14 @@ function Editor() {
 }
 export default function ProgramarNovedades() {
   const [abierto,setAbierto] = useState(false);
-  return <details className="club-panel" onToggle={e=>setAbierto(e.currentTarget.open)}>
+  const [galeria,verGaleria] = useState(false);
+  return <div id="publicaciones" className="scroll-mt-24">
+    <details className="club-panel" onToggle={e=>verGaleria(e.currentTarget.open)}>
+      <summary>Subir fotos y videos a la galería</summary>
+      {galeria && <GestionGaleria/>}
+    </details>
+    <details className="club-panel" onToggle={e=>setAbierto(e.currentTarget.open)}>
     <summary>Programar novedades de la filial</summary>{abierto && <Editor/>}
-  </details>;
+    </details>
+  </div>;
 }

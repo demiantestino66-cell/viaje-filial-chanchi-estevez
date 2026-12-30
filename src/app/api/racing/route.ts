@@ -1,30 +1,34 @@
-import { parse } from 'next/dist/compiled/node-html-parser';
-import { noticias, type RacingFeed } from '@/lib/racing';
+import { noticias, primerEquipo, estadisticas, type RacingFeed } from '@/lib/racing';
+import { promedioOficial, titulares } from '@/lib/lectura-racing';
 
-async function pagina(url: string) {
-  const res = await fetch(url,{next:{revalidate:900},signal:AbortSignal.timeout(8000)});
-  if (!res.ok) throw new Error('Fuente no disponible');
-  return parse(await res.text());
-}
-const limpio = (s:string) => s.replace(/\s+/g,' ').trim();
-
-async function titulares() {
-  const doc = await pagina(noticias);
-  const notas: RacingFeed['notas'] = [];
-  for (const a of doc.querySelectorAll('a[href]')) {
-    const url = new URL(a.getAttribute('href')!,noticias);
-    if(url.origin !== new URL(noticias).origin || !url.pathname.includes('/nota/') || notas.some(n=>n.href===url.href)) continue;
-    const titulo = limpio(a.querySelector('h2,h3')?.text || a.text);
-    if(titulo) notas.push({titulo,href:url.href});
-    if(notas.length===6) break;
+async function leer<T>(url: string, extraer: (html: string) => T, respaldo: T) {
+  try {
+    const res = await fetch(url, {
+      cache: 'no-store', signal: AbortSignal.timeout(6500),
+      headers: { Accept: 'text/html', 'Accept-Language': 'es-AR,es;q=0.9' },
+    });
+    if (!res.ok || new URL(res.url).origin !== new URL(url).origin) {
+      console.warn('Racing: fuente no disponible', url, res.status);
+      return respaldo;
+    }
+    return extraer(await res.text());
+  } catch (error) {
+    console.warn('Racing: consulta fallida', url, error instanceof Error ? error.name : 'error');
+    return respaldo;
   }
-  return notas;
 }
+
 export async function GET() {
-  const notas = await titulares().catch(() => []);
-  const data: RacingFeed = { notas, consultado: new Date().toISOString() };
-  // Las versiones instaladas antes de la migración todavía esperan este campo.
+  const [equipo, club, promedio] = await Promise.all([
+    leer(primerEquipo, html => titulares(html, 'Primer equipo'), []),
+    leer(noticias, html => titulares(html, 'Club'), []),
+    leer(estadisticas, promedioOficial, null),
+  ]);
+  const notas = [...equipo.slice(0,3), ...club, ...equipo.slice(3)]
+    .filter((n,i,todas) => todas.findIndex(otra => otra.href === n.href) === i).slice(0,6);
+  const data: RacingFeed = { notas, promedio, consultado: new Date().toISOString() };
+  // Los clientes instalados antes de la migración todavía esperan tablas.
   return Response.json({ ...data, tablas: [] }, {
-    headers: { 'Cache-Control': notas.length ? 'public, s-maxage=900, stale-while-revalidate=900' : 'no-store' },
+    headers: { 'Cache-Control': notas.length ? 'public, s-maxage=900, stale-while-revalidate=60' : 'public, s-maxage=60' },
   });
 }

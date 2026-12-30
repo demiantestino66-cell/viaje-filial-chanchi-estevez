@@ -3,6 +3,7 @@ import Link from 'next/link';
 const items = [
   { clave: 'padron', href: '/admin#padron', texto: 'Padrón' },
   { clave: 'caja', href: '/admin#caja', texto: 'Caja y avisos' },
+  { clave: 'publicaciones', href: '/admin#publicaciones', texto: 'Publicaciones' },
   { clave: 'fixture', href: '/admin/fixture', texto: 'Fixture' },
   { clave: 'posiciones', href: '/admin/fixture?seccion=posiciones', texto: 'Posiciones' },
   { clave: 'comercios', href: '/admin/comercios', texto: 'Comercios' },
