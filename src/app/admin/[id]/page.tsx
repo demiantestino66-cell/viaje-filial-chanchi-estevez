@@ -1,7 +1,8 @@
 'use client';
 import { FotoSocio } from '@/components/FotoSocio';
 
-import { useEffect, useState, use } from 'react';
+import { Cuotas } from '@/components/Cuotas';
+import { useEffect, useState, use, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { esComision } from '@/lib/comision.mjs';
 import { supabase } from '@/lib/supabase';
@@ -51,6 +52,14 @@ export default function DetalleSocioAdmin({ params }: { params: Promise<{ id: st
   });
 
   const [cuotaAnterior, setCuotaAnterior] = useState('si');
+  const [automatica, setAutomatica] = useState<boolean|null>(null);
+  const sincronizar = useCallback((datos:{inicio:string|null;cuota_al_dia:string;fecha_deuda:string|null}) => {
+    setAutomatica(Boolean(datos.inicio));
+    const cambio = {cuota_al_dia: datos.cuota_al_dia, fecha_deuda: datos.fecha_deuda};
+    setSocio(prev=>prev ? {...prev,...cambio} : prev);
+    setFormData(prev=>({...prev,...cambio,fecha_deuda: datos.fecha_deuda || ''}));
+    setCuotaAnterior(datos.cuota_al_dia);
+  }, []);
 
   useEffect(() => {
     const fetchSocio = async () => {
@@ -121,15 +130,20 @@ export default function DetalleSocioAdmin({ params }: { params: Promise<{ id: st
       fecha_deuda: formData.cuota_al_dia === 'no' && formData.fecha_deuda ? formData.fecha_deuda : null,
     };
 
+    const cambios: Partial<typeof datosParaEnviar> = {...datosParaEnviar};
+    if (automatica !== false) {
+      delete cambios.cuota_al_dia;
+      delete cambios.fecha_deuda;
+    }
     const { error } = await supabase
       .from('socios')
-      .update(datosParaEnviar)
+      .update(cambios)
       .eq('id', id).select('id').single();
 
     if (error) {
       setMensaje({ tipo: 'error', texto: `Error al guardar: ${error.message}` });
     } else {
-      setMensaje({ tipo: 'exito', texto: '¡Datos, estado de cuota y fecha de deuda actualizados correctamente!' });
+      setMensaje({ tipo: 'exito', texto: 'Cambios administrativos guardados.' });
       setCuotaAnterior(formData.cuota_al_dia);
       setSocio((prev) => (prev ? { ...prev, ...datosParaEnviar } : prev));
     }
@@ -242,6 +256,9 @@ export default function DetalleSocioAdmin({ params }: { params: Promise<{ id: st
           </div>
         </section>
 
+        <Cuotas id={socio.id} titular={(socio.nombre || '')+' '+(socio.apellido || '')}
+          aprobado={socio.estado==='aprobado'} bloqueado={saving} sincronizar={sincronizar}/>
+
         <div className="grid grid-cols-1 gap-5 xl:grid-cols-[1.15fr_0.85fr]">
           
           {/* Formulario de Edición ampliado con Cuota, Antigüedad y Fecha de Deuda */}
@@ -317,13 +334,13 @@ export default function DetalleSocioAdmin({ params }: { params: Promise<{ id: st
             <section className="space-y-4 rounded-2xl border border-white/[0.07] bg-slate-950/25 p-4 sm:p-5">
               <div>
                 <h3 className="text-sm font-bold text-slate-100">Estado administrativo</h3>
-                <p className="mt-1 text-xs text-slate-500">Afiliación, cuota y estado de la solicitud.</p>
+                <p className="mt-1 text-xs text-slate-500">{automatica ? 'La cuota y su vencimiento se calculan desde los recibos.' : 'Antes del primer cobro, el estado inicial de cuota no genera movimientos en caja.'}</p>
               </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
                 <label className="mb-1.5 block text-xs font-semibold text-slate-300">Estado de Cuota</label>
                 <select
-                  name="cuota_al_dia"
+                  name="cuota_al_dia" disabled={automatica !== false}
                   value={formData.cuota_al_dia}
                   onChange={handleChange}
                   className="w-full rounded-xl border border-slate-700 bg-slate-950/50 p-3 text-sm text-white outline-none transition-all focus:border-sky-500 focus:ring-1 focus:ring-sky-500"
@@ -376,7 +393,7 @@ export default function DetalleSocioAdmin({ params }: { params: Promise<{ id: st
                 </label>
                 <input
                   type="date"
-                  name="fecha_deuda"
+                  name="fecha_deuda" disabled={automatica !== false}
                   value={formData.fecha_deuda}
                   onChange={handleChange}
                   className="w-full rounded-xl border border-rose-300/20 bg-white/5 p-3 font-mono text-sm text-rose-100 outline-none transition-all focus:border-rose-400 focus:ring-2 focus:ring-rose-400/50 focus:outline-none"

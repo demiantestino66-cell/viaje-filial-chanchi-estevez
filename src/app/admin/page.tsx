@@ -530,7 +530,7 @@ export default function AdminSociosPage() {
                         href={`/admin/${socio.id}`}
                         className="inline-flex min-h-11 items-center rounded-xl border border-sky-300/15 bg-sky-300/[0.08] px-3 py-2 text-xs font-bold uppercase text-sky-200 transition-all duration-300 hover:bg-sky-300/15 hover:text-white"
                       >
-                        Gestionar →
+                        Gestionar y cobrar →
                       </Link>
                       <EliminarSocio id={socio.id} onEliminado={registrarBaja} />
                     </div>
@@ -603,7 +603,7 @@ export default function AdminSociosPage() {
                             href={`/admin/${socio.id}`}
                             className="inline-flex min-h-11 items-center rounded-xl border border-sky-300/15 bg-sky-300/[0.08] px-3 py-2 text-xs font-bold uppercase text-sky-200 transition-all duration-300 hover:border-sky-200/40 hover:bg-sky-300/15 hover:text-white"
                           >
-                            Gestionar →
+                            Gestionar y cobrar →
                           </Link>
                           <EliminarSocio id={socio.id} onEliminado={registrarBaja} />
                         </div>
@@ -732,7 +732,7 @@ export default function AdminSociosPage() {
                     />
                   </div>
                   <div>
-                    <label className="mb-1.5 block text-xs font-semibold text-slate-300">Estado de Cuota</label>
+                    <label className="mb-1.5 block text-xs font-semibold text-slate-300">Estado inicial de cuota · sin ingreso en caja</label>
                     <select
                       value={nuevoSocio.cuota_al_dia}
                       onChange={(e) => setNuevoSocio({ ...nuevoSocio, cuota_al_dia: e.target.value })}
