@@ -184,6 +184,7 @@ function EditorComercios() {
           {lista.map((comercio) => <li key={comercio.id} className="editor-comercio-fila">
             <div><strong>{comercio.nombre}</strong><p>{comercio.rubro} · {comercio.activo ? 'Activo' : 'Inactivo'}</p></div>
             <div className="editor-comercio-acciones">
+              <Link href={'/admin/canjes?comercio='+comercio.id}>Reglas y canjes</Link>
               <button type="button" disabled={ocupado || preparando} onClick={() => { setAviso(null); editar(comercio); }}
                 aria-label={'Editar ' + comercio.nombre}>Editar</button>
               <button type="button" disabled={ocupado || preparando || editado?.id === comercio.id} onClick={() => void ejecutar(async () => {

@@ -7,6 +7,7 @@ const items = [
   { clave: 'fixture', href: '/admin/fixture', texto: 'Fixture' },
   { clave: 'posiciones', href: '/admin/fixture?seccion=posiciones', texto: 'Posiciones' },
   { clave: 'comercios', href: '/admin/comercios', texto: 'Comercios' },
+  { clave: 'canjes', href: '/admin/canjes', texto: 'Beneficios y canjes' },
 ] as const;
 
 export function AdminNav({ activa }: { activa?: typeof items[number]['clave'] }) {

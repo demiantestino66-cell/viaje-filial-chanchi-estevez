@@ -34,7 +34,8 @@ export default function Beneficios() {
       <div>
         <p className="club-kicker">Red de la filial</p>
         <h2 id="titulo-beneficios">Comercios y beneficios</h2>
-        <p>Explorá los comercios adheridos. Para los beneficios exclusivos de socios, presentá tu carnet vigente y DNI.</p>
+        <p>Presentá tu carnet vigente y DNI. Para convenios digitales, coordiná el descuento con la comisión antes de pagar.</p>
+        <a href="/mi-cuenta">Mis beneficios y códigos →</a>
       </div>
       <a href="/validar" className="comercios-validar">Validar un carnet ↗</a>
     </header>

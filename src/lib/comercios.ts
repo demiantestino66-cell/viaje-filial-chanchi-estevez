@@ -206,6 +206,7 @@ export async function cambiarEstadoComercio(comercio: Comercio) {
 export async function eliminarComercio(comercio: Comercio) {
   const { data, error } = await supabase.from('comercios').delete().eq('id', comercio.id).eq('revision', comercio.revision)
     .select('id').maybeSingle();
+  if (error?.code === '23503') throw new Error('Este comercio tiene convenios registrados. Desactivalo para conservar el historial.');
   if (error || !data) throw new Error('No pudimos eliminar el comercio. Recargá el listado y volvé a intentar.');
   return quitarImagen(comercio.imagen_ruta).catch(() => false);
 }

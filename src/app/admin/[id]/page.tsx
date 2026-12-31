@@ -256,6 +256,7 @@ export default function DetalleSocioAdmin({ params }: { params: Promise<{ id: st
           </div>
         </section>
 
+        <Link className="inline-flex min-h-11 items-center text-sky-200 underline" href={'/admin/canjes?socio='+socio.id}>Ver historial de beneficios de este socio →</Link>
         <Cuotas id={socio.id} titular={(socio.nombre || '')+' '+(socio.apellido || '')}
           aprobado={socio.estado==='aprobado'} bloqueado={saving} sincronizar={sincronizar}/>
 
