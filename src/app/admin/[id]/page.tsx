@@ -1,4 +1,5 @@
 'use client';
+import { FotoSocio } from '@/components/FotoSocio';
 
 import { useEffect, useState, use } from 'react';
 import { useRouter } from 'next/navigation';
@@ -186,9 +187,7 @@ export default function DetalleSocioAdmin({ params }: { params: Promise<{ id: st
 
         <section className="mb-6 overflow-hidden rounded-3xl border border-white/10 bg-white/[0.04] p-5 shadow-2xl shadow-black/20 backdrop-blur-md sm:p-7">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
-            <img
-              src={socio.foto_url || '/logos/Logo1.png'}
-              alt=""
+            <FotoSocio comision referencia={socio.foto_url}
               className="h-20 w-20 rounded-2xl border border-white/10 bg-white/5 object-cover object-top shadow-lg"
             />
             <div className="min-w-0 flex-1">
@@ -420,7 +419,7 @@ export default function DetalleSocioAdmin({ params }: { params: Promise<{ id: st
             </div>
 
             <details className="my-4 w-full rounded-lg bg-slate-950 p-3 text-sm"><summary>Código privado para entregar al titular</summary><p className="mt-2 break-all select-all font-mono">{socio.codigo_portal}</p><p>Entregalo en privado después de verificar su identidad.</p></details>
-            <CarnetSocio
+            <CarnetSocio comision
               allowPrint={socio.estado === 'aprobado' && socio.cuota_al_dia === 'si'}
               socio={{
                 nombre: formData.nombre,

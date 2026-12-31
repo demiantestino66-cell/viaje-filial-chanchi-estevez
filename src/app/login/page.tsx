@@ -268,6 +268,7 @@ export default function LoginPage() {
                 <div className="flex justify-center scale-95 origin-top">
                   <CarnetSocio
                     socio={socioEncontrado}
+                    codigoPortal={codigoPortal}
                     allowPrint={socioEncontrado.cuota_al_dia === 'si'}
                     allowFlip={socioEncontrado.cuota_al_dia === 'si'}
                   />

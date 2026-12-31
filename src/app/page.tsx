@@ -393,6 +393,7 @@ export default function HomePage() {
                 <div className="flex justify-center">
                   <CarnetSocio
                     socio={socioEncontrado}
+                    codigoPortal={codigoPortal}
                     allowPrint={socioEncontrado.cuota_al_dia === 'si'}
                     allowFlip={socioEncontrado.cuota_al_dia === 'si'}
                   />

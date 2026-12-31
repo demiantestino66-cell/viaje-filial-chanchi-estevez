@@ -1,4 +1,5 @@
 'use client';
+import { FotoSocio } from '@/components/FotoSocio';
 import CampoLocalidad from '@/components/CampoLocalidad';
 import Presidencia from '@/components/Presidencia';
 import ProgramarNovedades from '@/components/ProgramarNovedades';
@@ -126,6 +127,11 @@ export default function AdminSociosPage() {
   const handleFotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
       const file = e.target.files[0];
+      if (!['image/jpeg','image/png','image/webp'].includes(file.type) || !file.size || file.size > 3 * 1024 * 1024) {
+        alert('Elegí una foto JPG, PNG o WebP de hasta 3 MB.');
+        e.target.value = '';
+        return;
+      }
       setArchivoFoto(file);
       setPreviewFoto(URL.createObjectURL(file));
     }
@@ -175,6 +181,7 @@ export default function AdminSociosPage() {
   const handleAltaManualSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setGuardandoManual(true);
+    let nuevaFoto: string | undefined;
 
     try {
       let fotoUrl = '/logos/Logo1.png';
@@ -187,10 +194,12 @@ export default function AdminSociosPage() {
           .from('fotos-socios')
           .upload(fileName, archivoFoto, {
             contentType: archivoFoto.type,
+            cacheControl: '0',
             upsert: false,
           });
 
-        if (uploadError) throw uploadError;
+        if (uploadError) throw new Error('No se pudo guardar la foto. Revisá el formato y el peso.');
+        nuevaFoto = fileName;
         const { data: publicUrlData } = supabase.storage
           .from('fotos-socios')
           .getPublicUrl(fileName);
@@ -213,7 +222,11 @@ export default function AdminSociosPage() {
         },
       ]);
 
-      if (dbError) throw dbError;
+      if (dbError) {
+        // Storage también comprueba que ninguna ficha siga usando la foto.
+        if (nuevaFoto) await supabase.storage.from('fotos-socios').remove([nuevaFoto]);
+        throw new Error('No se pudo guardar la ficha. Revisá el DNI y el número de socio.');
+      }
 
       alert('¡Socio agregado y aprobado con éxito!');
       setModalAbierto(false);
@@ -486,9 +499,7 @@ export default function AdminSociosPage() {
               return (
                 <article key={socio.id} className="rounded-2xl border border-white/[0.08] bg-slate-950/40 p-4">
                   <div className="flex items-start gap-3">
-                    <img
-                      src={socio.foto_url || '/logos/Logo1.png'}
-                      alt=""
+                    <FotoSocio comision miniatura referencia={socio.foto_url}
                       className="h-12 w-12 shrink-0 rounded-xl border border-white/10 object-cover object-top"
                     />
                     <div className="min-w-0 flex-1">
@@ -560,9 +571,7 @@ export default function AdminSociosPage() {
                     <tr key={socio.id} className="transition-colors duration-200 hover:bg-sky-300/[0.035]">
                       <td className="whitespace-nowrap px-5 py-4">
                         <div className="flex items-center gap-3">
-                          <img
-                            src={socio.foto_url || '/logos/Logo1.png'}
-                            alt=""
+                          <FotoSocio comision miniatura referencia={socio.foto_url}
                             className="h-10 w-10 rounded-xl border border-white/10 object-cover object-top"
                           />
                           <span className="font-bold uppercase text-slate-100">
@@ -645,7 +654,7 @@ export default function AdminSociosPage() {
                   </div>
                   <label className="cursor-pointer rounded-xl border border-sky-300/20 bg-sky-300/10 px-4 py-2 text-[11px] font-bold uppercase text-sky-200 transition-all duration-300 hover:bg-sky-300/20">
                     Subir / Cambiar Foto
-                    <input type="file" accept="image/*" onChange={handleFotoChange} className="hidden" />
+                    <input type="file" accept="image/jpeg,image/png,image/webp" onChange={handleFotoChange} className="hidden" />
                   </label>
                 </div>
 

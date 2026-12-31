@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
+import { FotoSocio } from './FotoSocio';
 import CodigoCarnet from './CodigoCarnet';
 import type { SocioPortal } from '@/lib/socios';
 
@@ -8,12 +9,15 @@ type CarnetSocioProps = {
   socio?: Partial<SocioPortal>;
   allowPrint?: boolean;
   allowFlip?: boolean;
+  comision?: boolean;
+  codigoPortal?: string;
 };
 
 export default function CarnetSocio({
   socio,
   allowPrint = true,
   allowFlip = true,
+  comision, codigoPortal,
 }: CarnetSocioProps) {
   const [mostrarDorso, setMostrarDorso] = useState(false);
   const tarjetaRef = useRef<HTMLDivElement>(null);
@@ -76,11 +80,8 @@ export default function CarnetSocio({
 
   const datosFrontales = (
     <>
-      <img
-        src={imagenCarnet}
-        alt=""
-        className="carnet-photo"
-      />
+      <FotoSocio referencia={imagenCarnet} className="carnet-photo"
+        comision={comision} dni={datosSocio.dni} codigo={codigoPortal} />
       <div className="carnet-name">{nombreCompleto}</div>
       <div className="carnet-dni">{datosSocio.dni || 'Sin DNI'}</div>
       <div className="carnet-racing">{datosSocio.socio_racing || 'No es socio'}</div>
