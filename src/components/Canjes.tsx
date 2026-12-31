@@ -2,6 +2,7 @@
 
 import {useEffect, useState, useRef, type FormEvent} from 'react';
 import {supabase} from '@/lib/supabase';
+import {Operadores} from './AccesosComercio';
 import {hoyArg, pesos, fechaCorta} from '@/lib/cuotas.mjs';
 
 type Regla = {
@@ -9,11 +10,11 @@ type Regla = {
   usos:number|null; por_compra:number|null; por_mes:number|null; cupo:number|null;
   presupuesto:number|null; desde:string; hasta:string; condiciones:string; responsable?:string; creado?:string;
 };
-type Local = {
+export type Local = {
   id:string; nombre:string; beneficio:string; activo:boolean; vigente:boolean; hasta:string|null;
   regla:Regla|null; versiones?:Regla[]; saldo?:{usados:number; mensual:number; disponibles:number|null; saldo_mes:number|null};
 };
-type Operacion = {
+export type Operacion = {
   id:string; nro:number; fecha:string; local:string; comercio:string; total:number; elegible:number;
   ahorro:number; nombre?:string; socio?:string; numero?:string; responsable?:string; propia?:boolean;
   canal?:string; ticket?:string; confirmado:string|null; anulado:string|null; pedido?:string;
@@ -87,7 +88,7 @@ function Reglas({local,accion}:{local:Local;accion:Accion}){
   </>;
 }
 
-function Compra({local,accion}:{local:Local;accion:Accion}){
+export function Compra({local,accion,operador=false}:{local:Pick<Local,'id'|'vigente'|'regla'>;accion:Accion;operador?:boolean}){
   const r=local.regla;
   if(!r || !local.vigente)return <p>Para usar el beneficio activá el comercio y configurá una regla vigente.</p>;
   async function reservar(e:FormEvent<HTMLFormElement>){
@@ -99,9 +100,12 @@ function Compra({local,accion}:{local:Local;accion:Accion}){
     if(await accion('reservar',datos))form.reset();
   }
   return <><Condiciones r={r}/>
-    <p>Con cuenta vinculada, pedí el código temporal de Mi cuenta. Sin cuenta, cotejá carnet y DNI en persona e ingresá el código del carnet.</p>
+    {operador?<p>Pedí el código temporal de Mi cuenta → Mis beneficios y códigos. Si el socio solo tiene carnet, derivá la compra a la comisión antes de cobrar.</p>:
+      <p>Con cuenta vinculada, pedí el código temporal de Mi cuenta. Sin cuenta, cotejá carnet y DNI en persona e ingresá el código del carnet.</p>}
     <form className="club-form" onSubmit={reservar}>
-      <label>Código del socio<input name="codigo" autoComplete="off" required maxLength={16} pattern="[a-fA-F0-9]{12}([a-fA-F0-9]{4})?" placeholder="12 o 16 caracteres"/></label>
+      <label>Código del socio<input name="codigo" autoComplete="off" required maxLength={16}
+        pattern={operador?'[a-fA-F0-9]{12}':'[a-fA-F0-9]{12}([a-fA-F0-9]{4})?'}
+        placeholder={operador?'12 caracteres':'12 o 16 caracteres'}/></label>
       <label>Total de compra ($)<input name="total" inputMode="decimal" required placeholder="0,00"/></label>
       <label>Subtotal incluido ($)<input name="elegible" inputMode="decimal" placeholder="Vacío si aplica al total"/></label>
       <button>Calcular y reservar</button>
@@ -109,7 +113,7 @@ function Compra({local,accion}:{local:Local;accion:Accion}){
     <p>La reserva dura hasta cinco minutos y vence al terminar el día. El comercio cobra el neto. Confirmá con el ticket una vez cobrado.</p>
   </>;
 }
-function Fila({o,admin,accion}:{o:Operacion;admin:boolean;accion:Accion}){
+export function Fila({o,admin,accion,operador=false}:{o:Operacion;admin:boolean;accion:Accion;operador?:boolean}){
   const pendiente=!o.confirmado;
   const estado=o.anulado?'Anulado':pendiente?'Reserva':o.pedido?'En revisión':'Confirmado';
   function enviar(e:FormEvent<HTMLFormElement>){
@@ -121,13 +125,15 @@ function Fila({o,admin,accion}:{o:Operacion;admin:boolean;accion:Accion}){
   return <article className="my-4 min-w-0 break-words rounded-xl border border-sky-200/25 bg-slate-950/40 p-4 text-sm">
     <small>{estado} · N.º {o.nro} · {fechaCorta(o.fecha)} · {hora(o.confirmado??o.vence)} {pendiente?'(vencimiento)':''}</small>
     <h3>{o.local}</h3>
+    {operador && pendiente && <p>Verificá el titular · {o.nombre}</p>}
     {admin && <p>{o.nombre} {o.numero && '· Socio '+o.numero} · {o.canal} · {o.responsable}</p>}
     <p>Compra {pesos(o.total)} · Incluido {pesos(o.elegible)}</p>
     <strong className="text-base text-emerald-200">Descuento {pesos(o.ahorro)} · Neto {neto(o)}</strong>
     <details className="my-3"><summary className="cursor-pointer">Condiciones · Versión {o.version}</summary><p>{o.condiciones}</p></details>
-    {admin && <>
+    {operador && pendiente && <p>Aplicá el descuento en tu caja y cobrá el neto. Confirmá con el ticket antes del vencimiento.</p>}
+    {(admin || operador) && <>
       {o.ticket && <p>Ticket · {o.ticket}</p>}
-      {o.pedido && <p>Solicitó {o.pidio} · {o.motivo} {o.anulado && '· Aprobó '+o.reviso}</p>}
+      {admin && o.pedido && <p>Solicitó {o.pidio} · {o.motivo} {o.anulado && '· Aprobó '+o.reviso}</p>}
       {pendiente && (o.propia ? <>
         <form className="club-form" onSubmit={enviar}>
           <label>Ticket o referencia única<input name="ticket" required maxLength={80} placeholder="Sucursal, caja y número"/></label>
@@ -135,11 +141,11 @@ function Fila({o,admin,accion}:{o:Operacion;admin:boolean;accion:Accion}){
         </form>
         <button onClick={()=>{if(window.confirm('¿Liberar esta reserva sin registrar una compra?'))void accion('cancelar',{id:o.id});}}>Cancelar reserva</button>
       </>:<p>La confirmación corresponde a {o.responsable}.</p>)}
-      {!pendiente && !o.pedido && <details><summary className="cursor-pointer">Solicitar anulación</summary>
+      {admin && !pendiente && !o.pedido && <details><summary className="cursor-pointer">Solicitar anulación</summary>
         <form className="club-form" onSubmit={enviar}>
           <label>Motivo<input required name="motivo" minLength={5} maxLength={180}/></label><button>Enviar a revisión</button>
         </form></details>}
-      {o.pedido && !o.anulado && (o.puede_revertir?<button onClick={()=>{
+      {admin && o.pedido && !o.anulado && (o.puede_revertir?<button onClick={()=>{
         if(window.confirm('¿Aprobar la anulación y restituir el cupo del período original?'))void accion('revertir',{id:o.id});
       }}>Aprobar anulación</button>:<p>Falta la aprobación del otro administrador.</p>)}
     </>}
@@ -156,7 +162,7 @@ function Historial({movimientos,admin,accion}:{movimientos:Operacion[];admin:boo
   const registros=movimientos.filter(o=>o.confirmado && (!mes || o.fecha.startsWith(mes)) && (!local||o.comercio===local));
   const socios=new Map(registros.map(o=>[o.socio,o.nombre+(o.numero?' · '+o.numero:'')]));
   const lista=registros.filter(o=>(!persona||o.socio===persona) &&
-    [o.nombre,o.numero,o.local,o.ticket,o.nro].join(' ').toLowerCase().includes(texto.trim().toLowerCase()));
+    [o.nombre,o.numero,o.local,o.ticket,o.nro,o.responsable].join(' ').toLowerCase().includes(texto.trim().toLowerCase()));
   const vigentes=lista.filter(o=>!o.anulado);
   const grupos=new Map<string,Operacion[]>();
   for(const o of vigentes){
@@ -173,7 +179,7 @@ function Historial({movimientos,admin,accion}:{movimientos:Operacion[];admin:boo
       {admin && <><label>Socio<select value={persona} onChange={e=>elegir(e.target.value)}>
         <option value="">Todos</option>{persona && !socios.has(persona) && <option value={persona}>Ficha sin canjes</option>}{Array.from(socios,([id,nombre])=><option key={id} value={id}>{nombre} · {id?.slice(-6)}</option>)}
       </select></label>
-      <label>Buscar socio, ticket o canje<input type="search" value={texto} onChange={e=>buscar(e.target.value)}/></label></>}
+      <label>Buscar socio, operador, ticket o canje<input type="search" value={texto} onChange={e=>buscar(e.target.value)}/></label></>}
       <button onClick={()=>{periodo('');buscar('');elegir('');filtrar('');}}>Limpiar filtros</button>
     </div>
     <strong>{vigentes.length} {vigentes.length===1?'uso':'usos'} · Ahorro {suma(vigentes)} · Anulados {lista.length-vigentes.length}</strong>
@@ -248,7 +254,7 @@ export function PanelCanjes({admin=false}:{admin?:boolean}){
   const pedidos=panel?.movimientos.filter(o=>o.pedido && !o.anulado)??[];
   return <fieldset disabled={ocupado} className="min-w-0">
     <div className="club-actions">
-      {(admin?['Reglas','Registrar compra','Historial']:['Beneficios','Historial']).map(t=>
+      {(admin?['Reglas','Operadores','Registrar compra','Historial']:['Beneficios','Historial']).map(t=>
         <button key={t} aria-pressed={seccion===t} style={seccion===t?{}:{background:'#173a54',color:'#fff'}} onClick={()=>{ir(t);avisar('');fallo('');}}>{t}</button>)}
       <button onClick={()=>{actualizar(v=>v+1);avisar('');fallo('');mostrar(null);}}>Actualizar</button>
     </div>
@@ -258,7 +264,7 @@ export function PanelCanjes({admin=false}:{admin?:boolean}){
     {pase && <div className="rounded-xl border border-sky-300 p-4" role="status">
       <p>{pase.local} · Vence a las {hora(pase.vence)}</p>
       <strong className="break-all font-mono text-2xl tracking-wide text-sky-200">{pase.codigo}</strong>
-      <p>Mostralo solo a la comisión. Se usa una vez y se reemplaza al generar otro.</p>
+      <p>Mostralo solo al operador del comercio elegido o a la comisión al pagar. Se usa una vez y se reemplaza al generar otro.</p>
       <button onClick={()=>mostrar(null)}>Ocultar código</button>
     </div>}
     {!panel && !error && <p>Cargando convenios…</p>}
@@ -275,6 +281,7 @@ export function PanelCanjes({admin=false}:{admin?:boolean}){
               {panel.comercios.map(c=><option key={c.id} value={c.id}>{c.nombre}{c.vigente?'':' · Sin canjes activos'}</option>)}
             </select></label>
           {seccion==='Reglas'?<Reglas key={elegido.id+elegido.regla?.version} local={elegido} accion={ejecutar}/>:
+           seccion==='Operadores'?<Operadores key={elegido.id+revision} id={elegido.id} nombre={elegido.nombre}/>:
            seccion==='Registrar compra'?<Compra key={elegido.id} local={elegido} accion={ejecutar}/>:
            elegido.regla && <>
              <Condiciones r={elegido.regla}/>

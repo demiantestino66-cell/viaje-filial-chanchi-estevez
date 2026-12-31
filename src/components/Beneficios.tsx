@@ -34,10 +34,13 @@ export default function Beneficios() {
       <div>
         <p className="club-kicker">Red de la filial</p>
         <h2 id="titulo-beneficios">Comercios y beneficios</h2>
-        <p>Presentá tu carnet vigente y DNI. Para convenios digitales, coordiná el descuento con la comisión antes de pagar.</p>
+        <p>Para convenios digitales, mostrá tu código temporal al comercio antes de pagar. Si solo tenés carnet, coordiná el descuento con la comisión.</p>
         <a href="/mi-cuenta">Mis beneficios y códigos →</a>
       </div>
-      <a href="/validar" className="comercios-validar">Validar un carnet ↗</a>
+      <div className="grid">
+        <a href="/comercio">Acceso para comercios →</a>
+        <a href="/validar" className="comercios-validar">Consultar vigencia del carnet ↗</a>
+      </div>
     </header>
     {lista && lista.length > 0 && <div className="comercios-filtros">
       <label>Buscar comercio<input type="search" placeholder="Nombre, barrio o beneficio" value={busqueda}

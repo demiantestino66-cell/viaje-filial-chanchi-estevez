@@ -30,5 +30,7 @@ export default function Validar() {
   }
   return <main className="club-screen"><section className="club-panel"><p className="club-kicker">Filial Trelew · Comercios adheridos</p><h1>Verificar carnet</h1><p>Compará el titular y la terminación del DNI con el documento de quien presenta la credencial.</p>
     <form className="club-form" onSubmit={e=>{e.preventDefault();void comprobar();}}><label>Código del carnet<input required disabled={ocupado} pattern="[a-fA-F0-9]{16}" maxLength={16} ref={campo} onChange={()=>setResultado('')}/></label><button disabled={ocupado}>{ocupado?'Consultando…':'Consultar vigencia ahora'}</button></form>
-    {resultado && <p role="status" className={ok?'club-ok':'club-warn'}>{resultado}</p>}<Link href="/">Volver a la filial</Link></section></main>;
+    {resultado && <p role="status" className={ok?'club-ok':'club-warn'}>{resultado}</p>}
+    <p>Esta consulta solo verifica la vigencia del carnet. Para registrar un descuento, usá el código temporal del socio. Si no tiene cuenta vinculada, consultá a la comisión.</p>
+    <div className="club-actions"><Link href="/comercio">Acceso para comercios →</Link><Link href="/">Volver a la filial</Link></div></section></main>;
 }

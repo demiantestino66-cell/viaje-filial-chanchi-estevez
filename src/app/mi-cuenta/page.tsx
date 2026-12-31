@@ -60,6 +60,7 @@ function Cuenta({usuario, comision}: {usuario:string|null; comision:boolean}) {
   }
   return <main className="club-screen" data-filial-proyecto={process.env.NEXT_PUBLIC_SUPABASE_URL}><section className="club-panel"><Link href="/">← Volver a la filial</Link><p className="club-kicker">Filial Trelew · Chanchi Estévez</p><h1>{usuario || !alta ? 'Mi cuenta de socio' : confirmar ? 'Confirmá tu correo' : 'Creá tu usuario'}</h1>
   {comision && <Link href="/admin">Ir a mi panel de administración →</Link>}
+  {usuario && !comision && <p><Link href="/comercio">Acceso para comercios →</Link> Podés operar sin ficha de socio.</p>}
   {!usuario ? <div className="acceso-socio">
     {confirmar ? <div role="status">
       <p className="club-kicker">Paso 2 de 3</p>
